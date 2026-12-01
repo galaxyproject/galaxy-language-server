@@ -210,7 +210,7 @@ export interface IPythonEnvironment {
 export class PythonNotFoundError extends Error {
     constructor(message: string) {
         super(message);
-        this.name = 'PythonNotFoundError';
+        this.name = "PythonNotFoundError";
     }
 }
 
@@ -220,7 +220,7 @@ export class PythonNotFoundError extends Error {
 export class InstallationError extends Error {
     constructor(message: string, public readonly details?: string) {
         super(message);
-        this.name = 'InstallationError';
+        this.name = "InstallationError";
     }
 }
 
@@ -234,6 +234,6 @@ export class VersionMismatchError extends Error {
         public readonly foundVersion?: string
     ) {
         super(message);
-        this.name = 'VersionMismatchError';
+        this.name = "VersionMismatchError";
     }
 }

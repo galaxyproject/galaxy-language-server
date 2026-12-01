@@ -13,6 +13,33 @@ updates:
         patterns:
           - "*"
 
+  - package-ecosystem: npm
+    directory: "/client"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+    labels:
+      - dependencies
+    groups:
+      client-dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Must match the minimum VS Code version in engines.vscode.
+      - dependency-name: "@types/vscode"
+      # Major versions depend on the minimum VS Code version too.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vscode-languageclient"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 does not work with ts-loader.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

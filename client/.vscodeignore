@@ -3,6 +3,7 @@
 **/*.map
 **/*.ts
 dist/**/*.txt
+eslint.config.mjs
 glsenv/**
 node_modules/**
 out/**

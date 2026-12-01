@@ -26,7 +26,7 @@ class CommandProcessExecution implements IProcessExecution {
     private readonly acceptedExitCodes: readonly number[];
 
     constructor(command: string, args?: string[], configuration?: IProcessRunConfiguration) {
-        logger.debug(`Starting process: ${command} ${args?.join(' ') || ''}`);
+        logger.debug(`Starting process: ${command} ${args?.join(" ") || ""}`);
         this.commandProcess = spawn(command, args, {
             cwd: configuration?.cwd,
             env: {

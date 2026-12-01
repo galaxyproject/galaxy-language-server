@@ -27,10 +27,12 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - run: npm install
       - name: Type-check TypeScript
         run: npx tsc --noEmit --project tsconfig.json
+      - name: Lint
+        run: npm run lint
       - name: Run integration tests
         run: xvfb-run -a npm run test:e2e
         if: runner.os == 'Linux'
