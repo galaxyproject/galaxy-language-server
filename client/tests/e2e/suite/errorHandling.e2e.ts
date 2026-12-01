@@ -23,10 +23,10 @@ suite("Error Handling Tests", () => {
         const validToolXml = [
             '<tool id="fixed" name="fixed" version="0.1.0">',
             '    <command detect_errors="exit_code"><![CDATA[echo hello]]></command>',
-            '    <inputs/>',
-            '    <outputs/>',
-            '    <help><![CDATA[Help text.]]></help>',
-            '</tool>',
+            "    <inputs/>",
+            "    <outputs/>",
+            "    <help><![CDATA[Help text.]]></help>",
+            "</tool>",
         ].join("\n");
         const fullRange = new vscode.Range(
             new vscode.Position(0, 0),

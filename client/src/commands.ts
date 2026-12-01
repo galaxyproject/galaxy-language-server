@@ -150,7 +150,7 @@ function setupInsertParamReference(client: LanguageClient, context: ExtensionCon
     }));
     context.subscriptions.push(commands.registerCommand(Commands.INSERT_PARAM_FILTER_REFERENCE.internal, () => {
         pickParamReferenceToInsert(client, Commands.INSERT_PARAM_FILTER_REFERENCE.external);
-    }))
+    }));
 }
 
 function setupAutoCloseTags(client: LanguageClient, context: ExtensionContext) {

@@ -13,7 +13,7 @@ export async function execAsync(command: string, options: object = {}): Promise<
                 return reject(error);
             }
             // Combine stdout and stderr since some tools (like uv) write to stderr
-            const output = (stdout.trim() + '\n' + stderr.trim()).trim();
+            const output = (stdout.trim() + "\n" + stderr.trim()).trim();
             resolve(output);
         });
     });
