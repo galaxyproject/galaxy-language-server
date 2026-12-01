@@ -33,7 +33,7 @@ export function activateTagClosing(
         disposables
     );
 
-    let timeout: NodeJS.Timer | undefined = void 0;
+    let timeout: NodeJS.Timeout | undefined = void 0;
 
     function onDidChangeTextDocument(document: TextDocument, changes: ReadonlyArray<TextDocumentContentChangeEvent>) {
         let activeDocument = window.activeTextEditor && window.activeTextEditor.document;
