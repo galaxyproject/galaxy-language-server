@@ -27,7 +27,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - run: npm install
       - name: Type-check TypeScript
         run: npx tsc --noEmit --project tsconfig.json
