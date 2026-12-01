@@ -31,6 +31,8 @@ jobs:
       - run: npm install
       - name: Type-check TypeScript
         run: npx tsc --noEmit --project tsconfig.json
+      - name: Lint
+        run: npm run lint
       - name: Run integration tests
         run: xvfb-run -a npm run test:e2e
         if: runner.os == 'Linux'
