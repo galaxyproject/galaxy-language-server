@@ -9,4 +9,4 @@ node_modules/**
 out/**
 tests/**
 tsconfig.json
-webpack.config.js
+esbuild.js
