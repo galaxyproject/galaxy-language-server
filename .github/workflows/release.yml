@@ -1,5 +1,6 @@
 # Creates a release from a tag with the name "v[mayor].[minor].[patch]" and then publishes the language server to PyPI
 # and the extension to Open-VSX and VSCode Marketplace.
+# It can also be run manually for an existing tag, for example to finish a release whose publishing failed.
 
 name: Publish Release
 
@@ -7,18 +8,38 @@ on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish (e.g. v0.16.1)"
+        required: true
 
 env:
   PYTHON_VERSION: "3.10"
+  VSCE_VERSION: "4.1.1"
+  OVSX_VERSION: "1.4.0"
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   release:
     name: Publish Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the draft release
+      id-token: write # Trusted Publishing to the VS Code Marketplace
 
     steps:
+      - name: Check release tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a release tag like v1.2.3"
+            exit 1
+          fi
+
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
 
       # --- Prepare and Package Client ---
       - name: Setup Node.js
@@ -32,11 +53,11 @@ jobs:
 
       - name: Package VS Code Extension
         id: packageExtension
-        uses: HaaLeo/publish-vscode-extension@v2
-        with:
-          pat: stub
-          packagePath: "./client/"
-          dryRun: true
+        working-directory: ./client
+        run: |
+          vsix="$GITHUB_WORKSPACE/client/galaxy-tools-${TAG#v}.vsix"
+          npx --yes "@vscode/vsce@$VSCE_VERSION" package --out "$vsix"
+          echo "vsixPath=$vsix" >> "$GITHUB_OUTPUT"
 
       # --- Prepare and Package Server ---
       - name: Install uv
@@ -67,7 +88,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          name: Release ${{ github.ref }}
+          tag_name: ${{ env.TAG }}
+          name: Release ${{ env.TAG }}
           body: |
             This release contains:
             - [Galaxy Language Server](https://github.com/davelopez/galaxy-language-server/tree/main/server)
@@ -88,6 +110,7 @@ jobs:
 
       # --- Publish Python Package to PyPI ---
       - name: Upload Python package to PyPI
+        id: pypi
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
@@ -95,15 +118,19 @@ jobs:
         working-directory: server
 
       # --- Publish VS Code Extension ---
-      - name: Publish to Visual Studio Marketplace
-        uses: HaaLeo/publish-vscode-extension@v2
-        with:
-          pat: ${{ secrets.VS_MARKETPLACE_TOKEN }}
-          registryUrl: https://marketplace.visualstudio.com
-          extensionFile: ${{ steps.packageExtension.outputs.vsixPath }}
-
+      # The extension installs the server from PyPI, so only publish it once PyPI has it.
+      # Each store is tried even if the other one failed.
       - name: Publish to Open VSX Registry
-        uses: HaaLeo/publish-vscode-extension@v2
-        with:
-          pat: ${{ secrets.OPEN_VSX_TOKEN }}
-          extensionFile: ${{ steps.packageExtension.outputs.vsixPath }}
+        if: ${{ !cancelled() && steps.pypi.outcome == 'success' }}
+        run: npx --yes "ovsx@$OVSX_VERSION" publish --packagePath "$VSIX_PATH" --skip-duplicate
+        env:
+          OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
+          VSIX_PATH: ${{ steps.packageExtension.outputs.vsixPath }}
+
+      # Uses Marketplace Trusted Publishing (GitHub OIDC), so no token is stored.
+      # The publisher's Trusted Publishing policy names this workflow file (release.yml).
+      - name: Publish to Visual Studio Marketplace
+        if: ${{ !cancelled() && steps.pypi.outcome == 'success' }}
+        run: npx --yes "@vscode/vsce@$VSCE_VERSION" publish --oidc --packagePath "$VSIX_PATH" --skip-duplicate
+        env:
+          VSIX_PATH: ${{ steps.packageExtension.outputs.vsixPath }}
