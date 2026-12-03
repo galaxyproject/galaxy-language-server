@@ -1,5 +1,12 @@
 # Galaxy Tools (VS Code Extension) Changelog
 
+## [0.16.1] - 2026-12-03
+
+### Changed
+
+-   Update extension dependencies.
+-   Updated Galaxy Language Server [v0.16.1](../server/CHANGELOG.md#0161---2026-12-03)
+
 ## [0.16.0] - 2026-09-02
 
 ### Changed
