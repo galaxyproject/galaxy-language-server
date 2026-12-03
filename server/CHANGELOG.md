@@ -1,5 +1,11 @@
 # Galaxy Language Server Changelog
 
+## [0.16.1] - 2026-12-03
+
+### Changed
+
+- Update server dependencies.
+
 ## [0.16.0] - 2026-09-02
 
 ### Changed
