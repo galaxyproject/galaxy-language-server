@@ -10,7 +10,7 @@
       "sourceMaps": true,
       "args": ["--extensionDevelopmentPath=${workspaceFolder}"],
       "outFiles": ["${workspaceFolder}/client/dist/**/*.js"],
-      "preLaunchTask": "npm: webpack",
+      "preLaunchTask": "npm: compile",
       "presentation": {
         "hidden": false,
         "group": "GLS",

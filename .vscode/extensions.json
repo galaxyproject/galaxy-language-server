@@ -4,6 +4,7 @@
         "ms-python.python",
         "ms-python.mypy-type-checker",
         "esbenp.prettier-vscode",
+        "connor4312.esbuild-problem-matchers",
         "streetsidesoftware.code-spell-checker",
     ]
 }
