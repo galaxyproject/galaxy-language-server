@@ -314,14 +314,16 @@
   },
   "main": "./dist/extension",
   "scripts": {
-    "vscode:prepublish": "webpack --mode production",
-    "webpack": "webpack --mode development",
-    "watch": "webpack --mode development --watch",
+    "vscode:prepublish": "npm run check-types && node esbuild.js --production",
+    "compile": "npm run check-types && node esbuild.js",
+    "check-types": "tsc --noEmit",
+    "watch": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
     "lint": "eslint",
     "prettier": "prettier 'src/**/*.ts'",
     "prettier:fix": "prettier --write 'src/**/*.ts'",
     "test-compile": "tsc --project . --outDir out",
-    "pretest:e2e": "webpack && npm run test-compile",
+    "pretest:e2e": "node esbuild.js && npm run test-compile",
     "test:e2e": "node ./out/tests//e2e/runTests.js"
   },
   "devDependencies": {
@@ -331,15 +333,13 @@
     "@types/tmp": "^0.2.6",
     "@types/vscode": "^1.52.0",
     "@vscode/test-electron": "^3.1.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "glob": "^14.0.6",
     "mocha": "^12.0.0",
     "prettier": "3.10.1",
-    "ts-loader": "^9.6.2",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0",
-    "webpack": "^5.113.0",
-    "webpack-cli": "^7.3.1"
+    "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
     "iconv-lite": "^0.7.3",

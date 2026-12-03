@@ -3,28 +3,48 @@
     "tasks": [
         {
             "type": "npm",
-            "script": "webpack",
+            "script": "compile",
             "path": "client/",
-            "problemMatcher": [],
-            "label": "npm: webpack",
-            "detail": "webpack --mode development"
+            "problemMatcher": ["$tsc", "$esbuild"],
+            "label": "npm: compile",
+            "detail": "Type-check and bundle the extension"
+        },
+        {
+            "label": "watch",
+            "dependsOn": ["npm: watch", "npm: watch:tsc"],
+            "presentation": {
+                "reveal": "never"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
         },
         {
             "type": "npm",
             "script": "watch",
+            "path": "client/",
+            "group": "build",
             "isBackground": true,
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
+            "label": "npm: watch",
             "presentation": {
-                "panel": "dedicated",
+                "group": "watch",
                 "reveal": "never"
             },
-            "problemMatcher": [
-                "$ts-webpack-watch",
-                "$tslint-webpack-watch"
-            ]
+            "problemMatcher": "$esbuild-watch"
+        },
+        {
+            "type": "npm",
+            "script": "watch:tsc",
+            "path": "client/",
+            "group": "build",
+            "isBackground": true,
+            "label": "npm: watch:tsc",
+            "presentation": {
+                "group": "watch",
+                "reveal": "never"
+            },
+            "problemMatcher": "$tsc-watch"
         }
     ]
 }
