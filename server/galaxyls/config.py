@@ -1,9 +1,9 @@
-from enum import Enum
+from enum import StrEnum
 
 import attrs
 
 
-class CompletionMode(str, Enum):
+class CompletionMode(StrEnum):
     AUTO = "auto"
     INVOKE = "invoke"
     DISABLED = "disabled"
