@@ -52,7 +52,7 @@ This Python version is used to create a virtual environment in which the languag
 
 ## Troubleshooting
 
-If you encounter any problem during the language server installation, open the Visual Studio Code `Console log` and then find any error message with the `[gls]` prefix. You can access this log from the menu `Help > Toggle Developer Tools > Console`. Then, search the issues [here](https://github.com/galaxyproject/galaxy-language-server/issues) to check whether the problem already has a solution. If not, please feel free to open a new issue including the error message from the console log.
+If you encounter any problem, open the extension log from the menu `View > Output` and select `Galaxy Tools Language Server` in the list at the top right of the panel. By default the log only shows informational messages, warnings and errors. To include debug messages, run the `Developer: Set Log Level...` command, select `Galaxy Tools Language Server` and choose `Debug`, then reproduce the problem. Then, search the issues [here](https://github.com/galaxyproject/galaxy-language-server/issues) to check whether the problem already has a solution. If not, please feel free to open a new issue including the log.
 
 Some possible errors:
 

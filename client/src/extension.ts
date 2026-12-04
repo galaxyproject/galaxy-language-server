@@ -44,26 +44,28 @@ export async function activate(context: ExtensionContext) {
     languages.setLanguageConfiguration(Constants.LANGUAGE_ID, getIndentationRules());
     logger.debug("Configured auto-indentation rules for Galaxy Tool XML");
 
-    context.subscriptions.push(client.start());
-    logger.info("Language client started successfully");
-
     setupCommands(client, context);
     logger.debug("Commands registered");
 
     setupProviders(client, context);
     logger.debug("Providers registered");
 
-    client.onReady().then(() => {
-        logger.info("Language server is ready");
-        setupPlanemo(client, context, configFactory);
-    });
+    try {
+        await client.start();
+    } catch (err: any) {
+        logger.error(`The language server could not be started: ${err}`);
+        return;
+    }
+    logger.info("Language server is ready");
+    setupPlanemo(client, context, configFactory);
 }
 
 /**
  * Release resources when the extension gets deactivated.
  */
 export function deactivate(): Thenable<void> {
-    return client ? client.stop() : Promise.resolve();
+    // stop() throws if the client is not running, for example when the server failed to start.
+    return client?.isRunning() ? client.stop() : Promise.resolve();
 }
 
 function getClientOptions(): LanguageClientOptions {
