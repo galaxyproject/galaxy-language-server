@@ -8,7 +8,7 @@ This extension provides XML validation, tags and attributes completion, help/doc
 
 ## Requires ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/galaxy-language-server)
 
-To use the [Galaxy Language Server](https://pypi.org/project/galaxy-language-server/) features you need Python 3.10+ installed on your system. See the [Installation](#Installation) section for more details.
+To use the [Galaxy Language Server](https://pypi.org/project/galaxy-language-server/) features you need Python 3.11+ installed on your system. See the [Installation](#Installation) section for more details.
 
 The extension will automatically create its own Python virtual environment. It prefers using [uv](https://docs.astral.sh/uv/) if available (faster and more reliable), but falls back to the standard `python -m venv` method. On Debian/Ubuntu systems, you may need to install `python3-venv` if using the fallback method: `apt install python3-venv`.
 

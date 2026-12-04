@@ -102,7 +102,7 @@ Finally some action!
 
 We recommend to use VSCode or the open source alternative [VSCodium](https://vscodium.com/) for local development.
 
-To install the dependencies we recommend using [uv](https://docs.astral.sh/uv/) with `Python 3.10+`.
+To install the dependencies we recommend using [uv](https://docs.astral.sh/uv/) with `Python 3.11+`.
 
 If you are using `Windows` we recommend installing and using [WSL](https://docs.microsoft.com/en-us/windows/wsl/install-win10#install-your-linux-distribution-of-choice) for a better Linux-like shell command experience.
 
@@ -117,7 +117,7 @@ If you are using `Windows` we recommend installing and using [WSL](https://docs.
 
    ```sh
    # Create and activate a Python virtual environment
-   uv venv --python 3.10
+   uv venv --python 3.11
 
    # Activate the virtual environment:
    # On Linux/macOS:

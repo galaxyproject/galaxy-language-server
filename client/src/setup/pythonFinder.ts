@@ -53,8 +53,8 @@ export class PythonFinder implements IPythonFinder {
 
             const [major, minor, patch] = version;
 
-            // Check version requirements (Python 3.10+)
-            if (major === 3 && minor >= 10) {
+            // Check version requirements (Python 3.11+)
+            if (major === 3 && minor >= 11) {
                 return {
                     success: true,
                     pythonPath,
