@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
         "target": "es2022",
-        "module": "commonjs",
+        "module": "node16",
         "sourceMap": true,
         "strict": true,
         "rootDirs": [
@@ -14,7 +14,7 @@
         ],
         "types": [],
         "skipLibCheck": true,
-        "moduleResolution": "Node"
+        "moduleResolution": "node16"
     },
     "exclude": [
         "node_modules"
