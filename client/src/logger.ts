@@ -1,4 +1,4 @@
-import { window, OutputChannel } from "vscode";
+import { window, LogOutputChannel } from "vscode";
 
 /**
  * Interface for logging operations
@@ -35,44 +35,41 @@ export interface ILogger {
      */
     appendLine(message: string): void;
     /**
-     * Get the underlying OutputChannel.
+     * Get the underlying LogOutputChannel.
      * 
      * **NOTE:** Avoid using this method for regular logging; use the other methods instead.
      * 
-     * Useful for passing to other APIs that require an OutputChannel.
-     * @returns The OutputChannel instance
+     * Useful for passing to other APIs that require a LogOutputChannel.
+     * @returns The LogOutputChannel instance
      */
-    getOutputChannel(): OutputChannel;
+    getOutputChannel(): LogOutputChannel;
 }
 
 /**
- * Logger implementation using VS Code OutputChannel
+ * Logger implementation using a VS Code LogOutputChannel, which adds the timestamp and the log level
+ * to each message and hides messages below the log level the user chose.
  */
 class Logger implements ILogger {
-    private outputChannel: OutputChannel;
+    private outputChannel: LogOutputChannel;
 
     constructor(channelName: string) {
-        this.outputChannel = window.createOutputChannel(channelName);
+        this.outputChannel = window.createOutputChannel(channelName, { log: true });
     }
 
     info(message: string): void {
-        const timestamp = this.getTimestamp();
-        this.outputChannel.appendLine(`[${timestamp}] [INFO] ${message}`);
+        this.outputChannel.info(message);
     }
 
     error(message: string): void {
-        const timestamp = this.getTimestamp();
-        this.outputChannel.appendLine(`[${timestamp}] [ERROR] ${message}`);
+        this.outputChannel.error(message);
     }
 
     warn(message: string): void {
-        const timestamp = this.getTimestamp();
-        this.outputChannel.appendLine(`[${timestamp}] [WARN] ${message}`);
+        this.outputChannel.warn(message);
     }
 
     debug(message: string): void {
-        const timestamp = this.getTimestamp();
-        this.outputChannel.appendLine(`[${timestamp}] [DEBUG] ${message}`);
+        this.outputChannel.debug(message);
     }
 
     show(): void {
@@ -84,23 +81,10 @@ class Logger implements ILogger {
     }
 
     /**
-     * Get the underlying OutputChannel for compatibility
+     * Get the underlying LogOutputChannel for compatibility
      */
-    getOutputChannel(): OutputChannel {
+    getOutputChannel(): LogOutputChannel {
         return this.outputChannel;
-    }
-
-    /**
-     * Get a formatted timestamp string for log entries
-     * @returns Timestamp in HH:MM:SS.mmm format
-     */
-    private getTimestamp(): string {
-        const now = new Date();
-        const hours = now.getHours().toString().padStart(2, "0");
-        const minutes = now.getMinutes().toString().padStart(2, "0");
-        const seconds = now.getSeconds().toString().padStart(2, "0");
-        const milliseconds = now.getMilliseconds().toString().padStart(3, "0");
-        return `${hours}:${minutes}:${seconds}.${milliseconds}`;
     }
 }
 
