@@ -101,7 +101,9 @@ function connectToLanguageServerTCP(port: number, maxRetries = 5, retryDelayMs =
                     clientSocket.destroy();
                     attempt++;
                     if (attempt < maxRetries) {
-                        logger.debug(`Connection to language server failed (attempt ${attempt}). Retrying in ${retryDelayMs}ms...`);
+                        logger.debug(
+                            `Connection to language server failed (attempt ${attempt}). Retrying in ${retryDelayMs}ms...`,
+                        );
                         setTimeout(tryConnect, retryDelayMs);
                     } else {
                         logger.error(`Could not connect to language server after ${maxRetries} attempts.`);

@@ -21,12 +21,12 @@ export class GalaxyToolsCodeActionProvider implements CodeActionProvider {
         document: TextDocument,
         range: Range | Selection,
         context: CodeActionContext,
-        token: CancellationToken
+        token: CancellationToken,
     ): ProviderResult<(CodeAction | Command)[]> {
         const resultCodeActions: CodeAction[] = [];
 
         const expanded_tool_diagnostics = context.diagnostics.filter(
-            (diagnostic) => diagnostic.code === DiagnosticCodes.INVALID_EXPANDED_TOOL
+            (diagnostic) => diagnostic.code === DiagnosticCodes.INVALID_EXPANDED_TOOL,
         );
         if (expanded_tool_diagnostics.length) {
             resultCodeActions.push(this.createPreviewExpandedDocumentCommand(expanded_tool_diagnostics));

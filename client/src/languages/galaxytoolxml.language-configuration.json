@@ -1,27 +1,12 @@
 {
     "comments": {
-        "blockComment": [
-            "<!--",
-            "-->"
-        ]
+        "blockComment": ["<!--", "-->"]
     },
     "brackets": [
-        [
-            "<!--",
-            "-->"
-        ],
-        [
-            "<",
-            ">"
-        ],
-        [
-            "{",
-            "}"
-        ],
-        [
-            "(",
-            ")"
-        ]
+        ["<!--", "-->"],
+        ["<", ">"],
+        ["{", "}"],
+        ["(", ")"]
     ],
     "autoClosingPairs": [
         {
@@ -39,32 +24,22 @@
         {
             "open": "\"",
             "close": "\"",
-            "notIn": [
-                "string"
-            ]
+            "notIn": ["string"]
         },
         {
             "open": "'",
             "close": "'",
-            "notIn": [
-                "string"
-            ]
+            "notIn": ["string"]
         },
         {
             "open": "<!--",
             "close": "-->",
-            "notIn": [
-                "comment",
-                "string"
-            ]
+            "notIn": ["comment", "string"]
         },
         {
             "open": "<![CDATA[",
             "close": "]]>",
-            "notIn": [
-                "comment",
-                "string"
-            ]
+            "notIn": ["comment", "string"]
         }
     ],
     "surroundingPairs": [

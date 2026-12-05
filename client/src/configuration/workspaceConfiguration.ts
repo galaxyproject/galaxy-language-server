@@ -35,7 +35,10 @@ export interface IWorkspaceConfiguration {
 export class ConfigValidationResult {
     private readonly errorMessages: string[] = [];
 
-    constructor(private validPlanemo: boolean, private validGalaxyRoot: boolean) {}
+    constructor(
+        private validPlanemo: boolean,
+        private validGalaxyRoot: boolean,
+    ) {}
 
     public isValidPlanemo(): boolean {
         return this.validPlanemo;

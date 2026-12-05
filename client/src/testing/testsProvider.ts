@@ -9,7 +9,7 @@ export class LanguageServerTestProvider implements ITestsProvider {
 
     async discoverWorkspaceTests(): Promise<Array<ToolTestSuite>> {
         const response = (await commands.executeCommand(
-            Commands.DISCOVER_TESTS_IN_WORKSPACE.external
+            Commands.DISCOVER_TESTS_IN_WORKSPACE.external,
         )) as Array<IToolTestSuite>;
         if (!response) return [];
 
@@ -25,7 +25,7 @@ export class LanguageServerTestProvider implements ITestsProvider {
         const param = this.client.code2ProtocolConverter.asTextDocumentIdentifier(document);
         const response = (await commands.executeCommand(
             Commands.DISCOVER_TESTS_IN_DOCUMENT.external,
-            param
+            param,
         )) as IToolTestSuite;
         if (!response) return undefined;
 
@@ -35,14 +35,14 @@ export class LanguageServerTestProvider implements ITestsProvider {
 
     private buildSuiteData(suite: IToolTestSuite) {
         const testCases = suite.children.map(
-            (test) => new ToolTestCase(test.id, test.label, Uri.parse(test.uri), cloneRange(test.range))
+            (test) => new ToolTestCase(test.id, test.label, Uri.parse(test.uri), cloneRange(test.range)),
         );
         const suiteData = new ToolTestSuite(
             suite.id,
             suite.label,
             Uri.parse(suite.uri),
             cloneRange(suite.range),
-            testCases
+            testCases,
         );
         return suiteData;
     }

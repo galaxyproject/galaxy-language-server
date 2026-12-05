@@ -18,29 +18,29 @@ Since version `0.4.0` you can use some of the cool features of [planemo](https:/
 
 # Table of Content
 
--   [Installation](#installation)
-    -   [Troubleshooting](#troubleshooting)
--   [Configuration](#configuration)
-    -   [Completion settings](#completion-settings)
-    -   [Planemo settings](#planemo-settings)
--   [Features](#features)
-    -   [Tag and attribute auto-completion](#tag-and-attribute-auto-completion)
-    -   [Documentation on Hover](#documentation-on-hover)
-    -   [Document validation](#document-validation)
-    -   [Document auto-formatting](#document-auto-formatting)
-    -   [Tag auto-closing](#tag-auto-closing)
-    -   [Snippets](#snippets)
-    -   [Embedded syntax highlighting](#embedded-syntax-highlighting)
-    -   [Auto-generate tests](#auto-generate-tests)
-    -   [Auto-generate command section](#auto-generate-command-section)
-    -   [Auto-sort param attributes](#auto-sort-param-attributes)
-    -   [Run planemo tests in the Test Explorer](#run-planemo-tests-in-the-test-explorer)
-    -   [Improved macros support](#improved-macros-support)
-    -   [Extract macro](#extract-macro)
-    -   [Full Galaxy tool linter integration](#document-validation)
-    -   [Document Outline](#document-outline)
-    -   [Insert param reference](#insert-param-reference)
-    -   [Automatically update tests to comply with 24.2 profile validation](#automatically-update-tests-to-comply-with-242-profile-validation) _New feature!_ ✨
+- [Installation](#installation)
+    - [Troubleshooting](#troubleshooting)
+- [Configuration](#configuration)
+    - [Completion settings](#completion-settings)
+    - [Planemo settings](#planemo-settings)
+- [Features](#features)
+    - [Tag and attribute auto-completion](#tag-and-attribute-auto-completion)
+    - [Documentation on Hover](#documentation-on-hover)
+    - [Document validation](#document-validation)
+    - [Document auto-formatting](#document-auto-formatting)
+    - [Tag auto-closing](#tag-auto-closing)
+    - [Snippets](#snippets)
+    - [Embedded syntax highlighting](#embedded-syntax-highlighting)
+    - [Auto-generate tests](#auto-generate-tests)
+    - [Auto-generate command section](#auto-generate-command-section)
+    - [Auto-sort param attributes](#auto-sort-param-attributes)
+    - [Run planemo tests in the Test Explorer](#run-planemo-tests-in-the-test-explorer)
+    - [Improved macros support](#improved-macros-support)
+    - [Extract macro](#extract-macro)
+    - [Full Galaxy tool linter integration](#document-validation)
+    - [Document Outline](#document-outline)
+    - [Insert param reference](#insert-param-reference)
+    - [Automatically update tests to comply with 24.2 profile validation](#automatically-update-tests-to-comply-with-242-profile-validation) _New feature!_ ✨
 
 # Installation
 
@@ -56,9 +56,9 @@ If you encounter any problem, open the extension log from the menu `View > Outpu
 
 Some possible errors:
 
--   `The selected file is not a valid Python <version> path!`. This message will appear if you select a Python binary that is not compatible with the required version. You will be given a chance to select the correct version the next time the extension gets activated. You can force it by reloading the extension or restarting VScode.
+- `The selected file is not a valid Python <version> path!`. This message will appear if you select a Python binary that is not compatible with the required version. You will be given a chance to select the correct version the next time the extension gets activated. You can force it by reloading the extension or restarting VScode.
 
--   `Error installing the Galaxy Language Server: pip module not found`. The extension needs to create a virtual environment to install the `galaxy-language-server` package and its dependencies. To create a proper environment with `pip` included, in some systems you need to install the `python3-venv` package using the following command: `apt install python3-venv` (you might need to use `sudo`). Once you have `python3-venv` installed, try reloading VSCode and the extension should be installed successfully. If the extension installation keeps failing, you need to manually remove the `glsenv` directory inside the extension installation directory (usually `~/.vscode/extensions/davelopez.galaxy-tools-X.X.X/glsenv`) and then restart or reload VSCode to recreate the environment.
+- `Error installing the Galaxy Language Server: pip module not found`. The extension needs to create a virtual environment to install the `galaxy-language-server` package and its dependencies. To create a proper environment with `pip` included, in some systems you need to install the `python3-venv` package using the following command: `apt install python3-venv` (you might need to use `sudo`). Once you have `python3-venv` installed, try reloading VSCode and the extension should be installed successfully. If the extension installation keeps failing, you need to manually remove the `glsenv` directory inside the extension installation directory (usually `~/.vscode/extensions/davelopez.galaxy-tools-X.X.X/glsenv`) and then restart or reload VSCode to recreate the environment.
 
 # Configuration
 
@@ -171,9 +171,9 @@ Now you can automatically sort the attributes of param elements according to the
 
 You can now run `planemo test` for the currently opened tool directly from the `Test Explorer`.
 
--   The tests are automatically discovered by the `galaxy-language-server` when you open a tool or save the document (this can be controlled by the settings).
--   You can run all tests from the `Test Explorer` by using `planemo test` in the background, or run individual tests or a selection of tests by selecting them in the Test Explorer and running them.
--   After successfully running the tests, the results will be displayed in a convenient way directly on your source XML.
+- The tests are automatically discovered by the `galaxy-language-server` when you open a tool or save the document (this can be controlled by the settings).
+- You can run all tests from the `Test Explorer` by using `planemo test` in the background, or run individual tests or a selection of tests by selecting them in the Test Explorer and running them.
+- After successfully running the tests, the results will be displayed in a convenient way directly on your source XML.
 
 The failing tests will be marked in red and the reason for failure can be seen directly beside the test definition (or you can right click the icon next to your test definition and choose `Peek Error`). You can also directly navigate to each of the tests XML source from the `Test Explorer`.
 This can be very convenient especially when having a large number of tests in your tool.

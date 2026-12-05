@@ -218,7 +218,10 @@ export class PythonNotFoundError extends Error {
  * Custom error for installation issues.
  */
 export class InstallationError extends Error {
-    constructor(message: string, public readonly details?: string) {
+    constructor(
+        message: string,
+        public readonly details?: string,
+    ) {
         super(message);
         this.name = "InstallationError";
     }
@@ -231,7 +234,7 @@ export class VersionMismatchError extends Error {
     constructor(
         message: string,
         public readonly requiredVersion: string,
-        public readonly foundVersion?: string
+        public readonly foundVersion?: string,
     ) {
         super(message);
         this.name = "VersionMismatchError";

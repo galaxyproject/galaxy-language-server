@@ -29,7 +29,7 @@ export class PlanemoTestRunner implements ITestRunner {
     public async run(
         planemoConfig: IPlanemoConfiguration,
         testNodes: TestItem | readonly TestItem[],
-        runInstance: TestRun
+        runInstance: TestRun,
     ): Promise<void> {
         const requestedNodes = Array.isArray(testNodes) ? [...testNodes] : [testNodes];
         const resolvedRunTarget = this.resolveRunTarget(requestedNodes);
@@ -42,8 +42,15 @@ export class PlanemoTestRunner implements ITestRunner {
             return;
         }
 
-        const { executionId, requestedNodes: resolvedNodes, runTargetLabel, suiteNode, targetNode, testIndices, type } =
-            resolvedRunTarget;
+        const {
+            executionId,
+            requestedNodes: resolvedNodes,
+            runTargetLabel,
+            suiteNode,
+            targetNode,
+            testIndices,
+            type,
+        } = resolvedRunTarget;
         const testFileUri = suiteNode.uri;
 
         logger.info(`Starting test run for ${executionId}`);
@@ -67,7 +74,7 @@ export class PlanemoTestRunner implements ITestRunner {
         if (type !== "suite" && testIndices.length !== resolvedNodes.length) {
             logger.error(`Cannot compute test indices for ${executionId}`);
             resolvedNodes.forEach((node) =>
-                runInstance.errored(node, new TestMessage("Cannot determine one or more selected test indices."))
+                runInstance.errored(node, new TestMessage("Cannot determine one or more selected test indices.")),
             );
             return;
         }
@@ -82,12 +89,12 @@ export class PlanemoTestRunner implements ITestRunner {
                 output_json_file,
                 htmlReportFile,
                 testFile,
-                testIndices
+                testIndices,
             );
 
             logger.debug(`Planemo test command: planemo ${testRunArguments.join(" ")}`);
             runInstance.appendOutput(
-                `with:${CRLF}${CRLF}${OutputHighlight.cyan("planemo " + testRunArguments.join(" "))}${CRLF}${CRLF}`
+                `with:${CRLF}${CRLF}${OutputHighlight.cyan("planemo " + testRunArguments.join(" "))}${CRLF}${CRLF}`,
             );
 
             const testExecution = this.runPlanemoTest(planemoConfig, testRunArguments);
@@ -106,7 +113,7 @@ export class PlanemoTestRunner implements ITestRunner {
         } catch (err: any) {
             logger.error(`Test execution failed for ${executionId}: ${err}`);
             resolvedNodes.forEach((node) =>
-                runInstance.errored(node, new TestMessage(`Unexpected error when running tests:\n${err}`))
+                runInstance.errored(node, new TestMessage(`Unexpected error when running tests:\n${err}`)),
             );
         } finally {
             this.testExecutions.delete(executionId);
@@ -146,7 +153,9 @@ export class PlanemoTestRunner implements ITestRunner {
         for (const testNode of testNodes) {
             const runTargetType = this.getTestRunTargetType(testNode);
             if (runTargetType !== "single-test" || testNode.parent?.id !== suiteNode.id) {
-                logger.warn(`Skipping incompatible test selection ${testNode.id} for grouped execution in ${suiteNode.id}`);
+                logger.warn(
+                    `Skipping incompatible test selection ${testNode.id} for grouped execution in ${suiteNode.id}`,
+                );
                 continue;
             }
             if (!selectedTestNodes.includes(testNode)) {
@@ -162,7 +171,8 @@ export class PlanemoTestRunner implements ITestRunner {
         const type = selectedTestNodes.length === 1 ? "single-test" : "multi-test";
         const runTargetLabel =
             type === "single-test" ? "tool test case" : `${selectedTestNodes.length} selected tool tests`;
-        const executionSuffix = testIndices.length > 0 ? testIndices.join(",") : selectedTestNodes.map((node) => node.id).join(",");
+        const executionSuffix =
+            testIndices.length > 0 ? testIndices.join(",") : selectedTestNodes.map((node) => node.id).join(",");
 
         return {
             executionId: `${suiteNode.id}:${executionSuffix}`,
@@ -196,7 +206,7 @@ export class PlanemoTestRunner implements ITestRunner {
             } catch (error) {
                 logger.error(`Failed to cancel test execution for ${test}: ${error}`);
                 runInstance.appendOutput(
-                    `${CRLF}Cancelling execution of ${OutputHighlight.green(test)} tests failed: ${error}${CRLF}`
+                    `${CRLF}Cancelling execution of ${OutputHighlight.green(test)} tests failed: ${error}${CRLF}`,
                 );
             }
         });
@@ -208,7 +218,7 @@ export class PlanemoTestRunner implements ITestRunner {
     }
 
     private async getJsonReportPath(
-        testFile: string | undefined
+        testFile: string | undefined,
     ): Promise<{ file: string; cleanupCallback: () => void }> {
         if (testFile !== undefined) {
             const baseDir = path.dirname(testFile);
@@ -256,7 +266,7 @@ export class PlanemoTestRunner implements ITestRunner {
         output_json_file: string,
         htmlReportFile: string,
         testFile: string,
-        testIndices: number[] = []
+        testIndices: number[] = [],
     ) {
         const extraParams = this.getTestExtraParams(planemoConfig);
         const testIndexArguments = testIndices.flatMap((index) => ["--test_index", `${index + 1}`]);

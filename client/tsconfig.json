@@ -4,19 +4,12 @@
         "module": "node16",
         "sourceMap": true,
         "strict": true,
-        "rootDirs": [
-            "src",
-            "tests"
-        ],
+        "rootDirs": ["src", "tests"],
         "outDir": "out",
-        "lib": [
-            "es2022"
-        ],
+        "lib": ["es2022"],
         "types": [],
         "skipLibCheck": true,
         "moduleResolution": "node16"
     },
-    "exclude": [
-        "node_modules"
-    ]
+    "exclude": ["node_modules"]
 }

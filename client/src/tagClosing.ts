@@ -23,14 +23,14 @@ export interface AutoCloseTagResult {
 }
 
 export function activateTagClosing(
-    tagProvider: (document: TextDocument, position: Position) => Thenable<AutoCloseTagResult>
+    tagProvider: (document: TextDocument, position: Position) => Thenable<AutoCloseTagResult>,
 ): Disposable {
     const TRIGGER_CHARACTERS = [">", "/"];
     let disposables: Disposable[] = [];
     workspace.onDidChangeTextDocument(
         (event) => onDidChangeTextDocument(event.document, event.contentChanges),
         null,
-        disposables
+        disposables,
     );
 
     let timeout: NodeJS.Timeout | undefined = void 0;
@@ -77,7 +77,7 @@ export function activateTagClosing(
                 },
                 (reason: any) => {
                     // Tag closing cancelled, this is a normal flow and doesn't need logging
-                }
+                },
             );
             timeout = void 0;
         }, 100);

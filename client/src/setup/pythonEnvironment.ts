@@ -16,7 +16,7 @@ export class PythonEnvironment implements IPythonEnvironment {
     constructor(
         environmentPath: string,
         private packageManager: IPackageManager,
-        private execAsync: ExecAsyncFn
+        private execAsync: ExecAsyncFn,
     ) {
         this.environmentPath = environmentPath;
         this.pythonPath = this.computePythonPath(environmentPath);
@@ -61,7 +61,9 @@ export class PythonEnvironment implements IPythonEnvironment {
             const createVirtualEnvWithoutPipCmd = `"${basePython}" -m venv ${name} --without-pip`;
             await this.execAsync(createVirtualEnvWithoutPipCmd, { cwd });
         } catch (fallbackErr: any) {
-            logger.error(`Failed to create virtual environment (--without-pip also failed): ${fallbackErr.message || fallbackErr}`);
+            logger.error(
+                `Failed to create virtual environment (--without-pip also failed): ${fallbackErr.message || fallbackErr}`,
+            );
             throw new Error(`${ERROR_MESSAGES.ENVIRONMENT_CREATION_FAILED}: ${venvError}`);
         }
 
@@ -120,7 +122,7 @@ export class PythonEnvironment implements IPythonEnvironment {
         return {
             path: this.environmentPath,
             pythonPath: this.pythonPath,
-            exists: this.exists()
+            exists: this.exists(),
         };
     }
 
@@ -140,7 +142,7 @@ export class PythonEnvironment implements IPythonEnvironment {
         extensionDirectory: string,
         envName: string,
         packageManager: IPackageManager,
-        execAsync: ExecAsyncFn
+        execAsync: ExecAsyncFn,
     ): PythonEnvironment {
         const environmentPath = join(extensionDirectory, envName);
         return new PythonEnvironment(environmentPath, packageManager, execAsync);

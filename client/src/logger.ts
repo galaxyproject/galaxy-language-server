@@ -36,9 +36,9 @@ export interface ILogger {
     appendLine(message: string): void;
     /**
      * Get the underlying LogOutputChannel.
-     * 
+     *
      * **NOTE:** Avoid using this method for regular logging; use the other methods instead.
-     * 
+     *
      * Useful for passing to other APIs that require a LogOutputChannel.
      * @returns The LogOutputChannel instance
      */

@@ -82,15 +82,15 @@ export function setupCommands(client: LanguageClient, context: ExtensionContext)
     setupInsertParamReference(client, context);
 
     context.subscriptions.push(
-        commands.registerCommand(Commands.PREVIEW_EXPANDED_DOCUMENT.internal, previewExpandedDocument)
+        commands.registerCommand(Commands.PREVIEW_EXPANDED_DOCUMENT.internal, previewExpandedDocument),
     );
 
     context.subscriptions.push(commands.registerCommand(Commands.PLANEMO_OPEN_SETTINGS.internal, openPlanemoSettings));
 
     context.subscriptions.push(
         commands.registerCommand(Commands.OPEN_TERMINAL_AT_DIRECTORY_ITEM.internal, (item: DirectoryTreeItem) =>
-            openTerminalAtDirectoryItem(item)
-        )
+            openTerminalAtDirectoryItem(item),
+        ),
     );
 
     notifyExtensionActive();
@@ -101,7 +101,7 @@ function setupGenerateExpandedDocument(client: LanguageClient, context: Extensio
         return requestExpandedDocument(uri, client);
     };
     context.subscriptions.push(
-        commands.registerCommand(Commands.GENERATE_EXPANDED_DOCUMENT.internal, generateExpandedDocument)
+        commands.registerCommand(Commands.GENERATE_EXPANDED_DOCUMENT.internal, generateExpandedDocument),
     );
 }
 
@@ -110,7 +110,7 @@ function setupSortDocumentParams(client: LanguageClient, context: ExtensionConte
         requestSortDocumentParamsAttrs(client, Commands.SORT_DOCUMENT_PARAMS_ATTRS.external);
     };
     context.subscriptions.push(
-        commands.registerCommand(Commands.SORT_DOCUMENT_PARAMS_ATTRS.internal, sortDocumentParamsAttrs)
+        commands.registerCommand(Commands.SORT_DOCUMENT_PARAMS_ATTRS.internal, sortDocumentParamsAttrs),
     );
 }
 
@@ -119,7 +119,7 @@ function setupSortSingleParamAttributes(client: LanguageClient, context: Extensi
         requestSortSingleParamAttrs(client, Commands.SORT_SINGLE_PARAM_ATTRS.external);
     };
     context.subscriptions.push(
-        commands.registerCommand(Commands.SORT_SINGLE_PARAM_ATTRS.internal, sortSingleParamAttrs)
+        commands.registerCommand(Commands.SORT_SINGLE_PARAM_ATTRS.internal, sortSingleParamAttrs),
     );
 }
 
@@ -145,12 +145,16 @@ function setupUpdateTestCases(client: LanguageClient, context: ExtensionContext)
 }
 
 function setupInsertParamReference(client: LanguageClient, context: ExtensionContext) {
-    context.subscriptions.push(commands.registerCommand(Commands.INSERT_PARAM_REFERENCE.internal, () => {
-        pickParamReferenceToInsert(client, Commands.INSERT_PARAM_REFERENCE.external);
-    }));
-    context.subscriptions.push(commands.registerCommand(Commands.INSERT_PARAM_FILTER_REFERENCE.internal, () => {
-        pickParamReferenceToInsert(client, Commands.INSERT_PARAM_FILTER_REFERENCE.external);
-    }));
+    context.subscriptions.push(
+        commands.registerCommand(Commands.INSERT_PARAM_REFERENCE.internal, () => {
+            pickParamReferenceToInsert(client, Commands.INSERT_PARAM_REFERENCE.external);
+        }),
+    );
+    context.subscriptions.push(
+        commands.registerCommand(Commands.INSERT_PARAM_FILTER_REFERENCE.internal, () => {
+            pickParamReferenceToInsert(client, Commands.INSERT_PARAM_FILTER_REFERENCE.external);
+        }),
+    );
 }
 
 function setupAutoCloseTags(client: LanguageClient, context: ExtensionContext) {
@@ -289,14 +293,16 @@ async function requestWorkspaceEdits(client: LanguageClient, command: string) {
         });
         // Format the document after the edits
         await commands.executeCommand("editor.action.formatDocument");
-        
-    }
-    catch (err: any) {
+    } catch (err: any) {
         window.showErrorMessage(err);
     }
 }
 
-async function pickParamReferenceToInsert(client: LanguageClient, command: string, pickerTitle: string = "Select a parameter reference to insert") {
+async function pickParamReferenceToInsert(
+    client: LanguageClient,
+    command: string,
+    pickerTitle: string = "Select a parameter reference to insert",
+) {
     const activeEditor = window.activeTextEditor;
     if (!activeEditor) return;
 
@@ -312,7 +318,7 @@ async function pickParamReferenceToInsert(client: LanguageClient, command: strin
         const selected = await window.showQuickPick(response.references, { title: pickerTitle });
         if (!selected) return;
 
-        activeEditor.edit(editBuilder => {
+        activeEditor.edit((editBuilder) => {
             editBuilder.insert(activeEditor.selection.active, selected);
         });
     } catch (err: any) {
@@ -344,13 +350,13 @@ function notifyExtensionActive() {
 
 async function requestExpandedDocument(
     uri: Uri,
-    client: LanguageClient
+    client: LanguageClient,
 ): Promise<GeneratedExpandedDocument | undefined> {
     const document = await workspace.openTextDocument(uri);
     const param = client.code2ProtocolConverter.asTextDocumentIdentifier(document);
     const response = (await commands.executeCommand(
         Commands.GENERATE_EXPANDED_DOCUMENT.external,
-        param
+        param,
     )) as GeneratedExpandedDocument;
     if (!response || response.error_message) {
         if (response.error_message) {

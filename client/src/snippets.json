@@ -123,9 +123,7 @@
     },
     "Data parameter with single required dataset": {
         "prefix": "gx-data-single-param",
-        "body": [
-            "<param argument=\"--$1\" type=\"data\" format=\"$2\" label=\"$3\" help=\"${4:TODO}\" />"
-        ],
+        "body": ["<param argument=\"--$1\" type=\"data\" format=\"$2\" label=\"$3\" help=\"${4:TODO}\" />"],
         "description": "Data parameter with single required dataset"
     },
     "Data parameter with multiple required datasets": {
@@ -176,25 +174,17 @@
     },
     "xref section with bio.tools": {
         "prefix": "gx-xref-section",
-        "body": [
-            "<xrefs>",
-            "    <xref type=\"bio.tools\">$1</xref>",
-            "</xrefs>"
-        ],
+        "body": ["<xrefs>", "    <xref type=\"bio.tools\">$1</xref>", "</xrefs>"],
         "description": "Add a xref section with bio.tools type."
     },
     "single output": {
         "prefix": "gx-output-single",
-        "body": [
-            "<data name=\"$1\" format=\"$2\" label=\"\\${tool.name} on \\${on_string}\" />"
-        ],
+        "body": ["<data name=\"$1\" format=\"$2\" label=\"\\${tool.name} on \\${on_string}\" />"],
         "description": "Add a simple single output."
     },
     "single output picked up from the working directory": {
         "prefix": "gx-output-single-from-work-dir",
-        "body": [
-            "<data name=\"$1\" format=\"$2\" from_work_dir=\"$3\" label=\"\\${tool.name} on \\${on_string}\" />"
-        ],
+        "body": ["<data name=\"$1\" format=\"$2\" from_work_dir=\"$3\" label=\"\\${tool.name} on \\${on_string}\" />"],
         "description": "Add a simple single output, that is picked up from the job working directory."
     },
     "single tabular output with column-metadata": {
