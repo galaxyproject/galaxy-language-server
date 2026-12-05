@@ -292,7 +292,7 @@ export function getWarningDiagnostics(docUri: vscode.Uri): vscode.Diagnostic[] {
  * Executes a VS Code command and asserts that the result exists and has no error.
  * Returns the command result for further assertions.
  */
-export async function executeCommandAndExpectSuccess<T>(command: string, ...args: any[]): Promise<T> {
+export async function executeCommandAndExpectSuccess<T>(command: string, ...args: unknown[]): Promise<T> {
     const result = await vscode.commands.executeCommand<T>(command, ...args);
     assert.ok(result, `Command "${command}" should return a result`);
     return result;

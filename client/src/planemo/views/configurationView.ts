@@ -87,7 +87,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
                 getItemChildren: async (planemoConfig) => {
                     const versionItem = await this.getPlanemoVersionItem(planemoConfig);
                     const pathItem = await this.getPlanemoPathItem(planemoConfig);
-                    const galaxyItem = await this.getPlanemoGalaxyItem(planemoConfig);
+                    const galaxyItem = await this.getPlanemoGalaxyItem();
 
                     return [versionItem, pathItem, galaxyItem];
                 },
@@ -127,7 +127,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
                 }
             }
             return planemoPathInConfig;
-        } catch (err: any) {
+        } catch {
             return UNKNOWN;
         }
     }
@@ -142,7 +142,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
         }
     }
 
-    private async getPlanemoGalaxyItem(planemoConfig: IPlanemoConfiguration): Promise<PlanemoConfigTreeItem> {
+    private async getPlanemoGalaxyItem(): Promise<PlanemoConfigTreeItem> {
         const item: PlanemoConfigTreeItem = {
             label: GALAXY_LABEL,
             description: "instance used by Planemo",

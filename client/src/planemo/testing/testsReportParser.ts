@@ -1,7 +1,7 @@
 import { EOL } from "os";
 import { TestItem, TestMessage, TestRun } from "vscode";
 import { TestState } from "../../testing/common";
-import { readFile } from "../../utils";
+import { getErrorMessage, readFile } from "../../utils";
 
 type PlanemoTestState = "success" | "failure" | "skip" | "error";
 
@@ -107,7 +107,7 @@ function adaptTestMessage(testResult: ITestCaseResult): string {
             return testResult.data.output_problems.join(EOL);
         }
         return testResult.data.status;
-    } catch (err: any) {
-        return err;
+    } catch (err) {
+        return getErrorMessage(err);
     }
 }

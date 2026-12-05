@@ -6,6 +6,10 @@ import { Position, Range, TextDocument, Uri } from "vscode";
 import { ICommand } from "./interfaces";
 import { Constants } from "./constants";
 
+export function getErrorMessage(err: unknown): string {
+    return err instanceof Error ? err.message : String(err);
+}
+
 export async function execAsync(command: string, options: object = {}): Promise<string> {
     return new Promise((resolve, reject) => {
         exec(command, options, (error, stdout, stderr) => {
@@ -26,10 +30,10 @@ export async function execAsync(command: string, options: object = {}): Promise<
 export function cloneRange(range: Range): Range {
     let line = range.start.line;
     let character = range.start.character;
-    let startPosition = new Position(line, character);
+    const startPosition = new Position(line, character);
     line = range.end.line;
     character = range.end.character;
-    let endPosition = new Position(line, character);
+    const endPosition = new Position(line, character);
     return new Range(startPosition, endPosition);
 }
 

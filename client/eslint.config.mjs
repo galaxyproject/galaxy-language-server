@@ -8,8 +8,6 @@ export default defineConfig(
     },
     {
         files: ["src/**/*.ts", "tests/**/*.ts"],
-        languageOptions: {
-            parser: tseslint.parser,
-        },
+        extends: [tseslint.configs.recommended],
     },
 );

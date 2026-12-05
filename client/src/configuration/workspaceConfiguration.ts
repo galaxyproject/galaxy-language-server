@@ -1,26 +1,26 @@
 import { IPlanemoConfiguration } from "../planemo/configuration";
 
-export namespace Settings {
-    export namespace Server {
-        export const SILENT_INSTALL = "galaxyTools.server.silentInstall";
-    }
-    export namespace Completion {
-        export const MODE = "galaxyTools.completion.mode";
-        export const AUTO_CLOSE_TAGS = "galaxytools.completion.autoCloseTags";
-    }
+export const Settings = {
+    Server: {
+        SILENT_INSTALL: "galaxyTools.server.silentInstall",
+    },
+    Completion: {
+        MODE: "galaxyTools.completion.mode",
+        AUTO_CLOSE_TAGS: "galaxyTools.completion.autoCloseTags",
+    },
 
-    export namespace Planemo {
-        export const ENABLED = "galaxyTools.planemo.enabled";
-        export const ENV_PATH = "galaxyTools.planemo.envPath";
-        export const GALAXY_ROOT = "galaxyTools.planemo.galaxyRoot";
+    Planemo: {
+        ENABLED: "galaxyTools.planemo.enabled",
+        ENV_PATH: "galaxyTools.planemo.envPath",
+        GALAXY_ROOT: "galaxyTools.planemo.galaxyRoot",
 
-        export namespace Testing {
-            export const ENABLED = "galaxyTools.planemo.testing.enabled";
-            export const AUTO_DISCOVERY_ON_SAVE_ENABLED = "galaxyTools.planemo.testing.autoTestDiscoverOnSaveEnabled";
-            export const EXTRA_PARAMS = "galaxyTools.planemo.testing.extraParams";
-        }
-    }
-}
+        Testing: {
+            ENABLED: "galaxyTools.planemo.testing.enabled",
+            AUTO_DISCOVERY_ON_SAVE_ENABLED: "galaxyTools.planemo.testing.autoTestDiscoverOnSaveEnabled",
+            EXTRA_PARAMS: "galaxyTools.planemo.testing.extraParams",
+        },
+    },
+} as const;
 
 export interface IServerConfiguration {
     silentInstall(): boolean;

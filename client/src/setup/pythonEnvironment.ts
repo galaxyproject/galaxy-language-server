@@ -5,6 +5,7 @@ import { ERROR_MESSAGES } from "./constants";
 import { logger } from "../logger";
 import { Constants } from "../constants";
 import { ExecAsyncFn } from "./types";
+import { getErrorMessage } from "../utils";
 
 /**
  * Represents and manages a Python virtual environment.
@@ -39,8 +40,8 @@ export class PythonEnvironment implements IPythonEnvironment {
                 await this.execAsync(createVirtualEnvCmd, { cwd });
                 logger.info("Virtual environment created successfully with uv");
                 return path;
-            } catch (err: any) {
-                logger.warn(`Failed to create venv with uv, falling back to python -m venv: ${err.message}`);
+            } catch (err) {
+                logger.warn(`Failed to create venv with uv, falling back to python -m venv: ${getErrorMessage(err)}`);
             }
         }
 
@@ -51,8 +52,8 @@ export class PythonEnvironment implements IPythonEnvironment {
             await this.execAsync(createVirtualEnvCmd, { cwd });
             logger.info("Virtual environment created successfully");
             return path;
-        } catch (err: any) {
-            venvError = err.message || String(err);
+        } catch (err) {
+            venvError = getErrorMessage(err);
             logger.warn(`Standard venv creation failed, trying --without-pip fallback: ${venvError}`);
         }
 
@@ -60,9 +61,9 @@ export class PythonEnvironment implements IPythonEnvironment {
         try {
             const createVirtualEnvWithoutPipCmd = `"${basePython}" -m venv ${name} --without-pip`;
             await this.execAsync(createVirtualEnvWithoutPipCmd, { cwd });
-        } catch (fallbackErr: any) {
+        } catch (fallbackErr) {
             logger.error(
-                `Failed to create virtual environment (--without-pip also failed): ${fallbackErr.message || fallbackErr}`,
+                `Failed to create virtual environment (--without-pip also failed): ${getErrorMessage(fallbackErr)}`,
             );
             throw new Error(`${ERROR_MESSAGES.ENVIRONMENT_CREATION_FAILED}: ${venvError}`);
         }

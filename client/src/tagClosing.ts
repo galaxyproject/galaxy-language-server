@@ -26,7 +26,7 @@ export function activateTagClosing(
     tagProvider: (document: TextDocument, position: Position) => Thenable<AutoCloseTagResult>,
 ): Disposable {
     const TRIGGER_CHARACTERS = [">", "/"];
-    let disposables: Disposable[] = [];
+    const disposables: Disposable[] = [];
     workspace.onDidChangeTextDocument(
         (event) => onDidChangeTextDocument(event.document, event.contentChanges),
         null,
@@ -36,46 +36,46 @@ export function activateTagClosing(
     let timeout: NodeJS.Timeout | undefined = void 0;
 
     function onDidChangeTextDocument(document: TextDocument, changes: ReadonlyArray<TextDocumentContentChangeEvent>) {
-        let activeDocument = window.activeTextEditor && window.activeTextEditor.document;
+        const activeDocument = window.activeTextEditor && window.activeTextEditor.document;
         if (document !== activeDocument || changes.length === 0) {
             return;
         }
         if (typeof timeout !== "undefined") {
             clearTimeout(timeout);
         }
-        let lastChange = changes[changes.length - 1];
-        let lastCharacter = lastChange.text[lastChange.text.length - 1];
+        const lastChange = changes[changes.length - 1];
+        const lastCharacter = lastChange.text[lastChange.text.length - 1];
         if (lastChange.rangeLength > 0 || lastChange.text.length > 1 || TRIGGER_CHARACTERS.indexOf(lastCharacter) < 0) {
             return;
         }
-        let rangeStart = lastChange.range.start;
-        let version = document.version;
+        const rangeStart = lastChange.range.start;
+        const version = document.version;
         timeout = setTimeout(() => {
-            let position = new Position(rangeStart.line, rangeStart.character + lastChange.text.length);
+            const position = new Position(rangeStart.line, rangeStart.character + lastChange.text.length);
             tagProvider(document, position).then(
                 (result) => {
                     if (!result) {
                         return;
                     }
-                    let text = result.snippet;
+                    const text = result.snippet;
                     let replaceLocation: Position | Range;
-                    let range: Range = result.range;
+                    const range: Range = result.range;
                     if (range != null) {
                         replaceLocation = cloneRange(range);
                     } else {
                         replaceLocation = position;
                     }
                     if (text) {
-                        let activeEditor = window.activeTextEditor;
+                        const activeEditor = window.activeTextEditor;
                         if (activeEditor) {
-                            let activeDocument = activeEditor.document;
+                            const activeDocument = activeEditor.document;
                             if (document === activeDocument && activeDocument.version === version) {
                                 activeEditor.insertSnippet(new SnippetString(text), replaceLocation);
                             }
                         }
                     }
                 },
-                (reason: any) => {
+                () => {
                     // Tag closing cancelled, this is a normal flow and doesn't need logging
                 },
             );

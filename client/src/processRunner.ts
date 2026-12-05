@@ -2,7 +2,6 @@
 
 import { ChildProcess, spawn } from "child_process";
 import * as iconv from "iconv-lite";
-import { EOL } from "os";
 import { logger } from "./logger";
 
 export interface IProcessRunConfiguration {

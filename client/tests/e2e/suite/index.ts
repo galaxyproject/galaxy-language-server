@@ -1,4 +1,5 @@
 import * as path from "path";
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- the CommonJS form, as esModuleInterop is off
 import Mocha = require("mocha");
 import { glob } from "glob";
 

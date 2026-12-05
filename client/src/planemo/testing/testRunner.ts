@@ -110,7 +110,7 @@ export class PlanemoTestRunner implements ITestRunner {
 
             runInstance.appendOutput(`Completed ${OutputHighlight.green(targetNode.id)} tool testing${CRLF}${CRLF}`);
             runInstance.appendOutput(`See full test report: ${OutputHighlight.yellow(htmlReportFile)}${CRLF}`);
-        } catch (err: any) {
+        } catch (err) {
             logger.error(`Test execution failed for ${executionId}: ${err}`);
             resolvedNodes.forEach((node) =>
                 runInstance.errored(node, new TestMessage(`Unexpected error when running tests:\n${err}`)),

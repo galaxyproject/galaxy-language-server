@@ -1,5 +1,4 @@
 import {
-    CancellationToken,
     CodeAction,
     CodeActionContext,
     CodeActionKind,
@@ -21,7 +20,6 @@ export class GalaxyToolsCodeActionProvider implements CodeActionProvider {
         document: TextDocument,
         range: Range | Selection,
         context: CodeActionContext,
-        token: CancellationToken,
     ): ProviderResult<(CodeAction | Command)[]> {
         const resultCodeActions: CodeAction[] = [];
 

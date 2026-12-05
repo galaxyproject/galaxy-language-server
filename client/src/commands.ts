@@ -15,29 +15,28 @@ import {
 } from "vscode";
 import { LanguageClient } from "vscode-languageclient/node";
 import { Constants } from "./constants";
-import { ICommand } from "./interfaces";
 import { GalaxyToolsExpandedDocumentContentProvider } from "./providers/contentProvider";
 import { AutoCloseTagResult, activateTagClosing } from "./tagClosing";
-import { changeUriScheme, cloneRange, getCommands } from "./utils";
+import { changeUriScheme, cloneRange, getCommands, getErrorMessage } from "./utils";
 import { DirectoryTreeItem } from "./views/common";
 import { logger } from "./logger";
 
-export namespace Commands {
-    export const AUTO_CLOSE_TAGS: ICommand = getCommands("completion.autoCloseTags");
-    export const GENERATE_TESTS: ICommand = getCommands("generate.tests");
-    export const UPDATE_TESTS: ICommand = getCommands("update.tests");
-    export const GENERATE_COMMAND: ICommand = getCommands("generate.command");
-    export const SORT_SINGLE_PARAM_ATTRS: ICommand = getCommands("sort.singleParamAttributes");
-    export const SORT_DOCUMENT_PARAMS_ATTRS: ICommand = getCommands("sort.documentParamsAttributes");
-    export const DISCOVER_TESTS_IN_WORKSPACE: ICommand = getCommands("tests.discoverInWorkspace");
-    export const DISCOVER_TESTS_IN_DOCUMENT: ICommand = getCommands("tests.discoverInDocument");
-    export const PLANEMO_OPEN_SETTINGS: ICommand = getCommands("planemo.openSettings");
-    export const OPEN_TERMINAL_AT_DIRECTORY_ITEM: ICommand = getCommands("openTerminalAtDirectory");
-    export const GENERATE_EXPANDED_DOCUMENT: ICommand = getCommands("generate.expandedDocument");
-    export const PREVIEW_EXPANDED_DOCUMENT: ICommand = getCommands("preview.expandedDocument");
-    export const INSERT_PARAM_REFERENCE: ICommand = getCommands("insert.paramReference");
-    export const INSERT_PARAM_FILTER_REFERENCE: ICommand = getCommands("insert.paramFilterReference");
-}
+export const Commands = {
+    AUTO_CLOSE_TAGS: getCommands("completion.autoCloseTags"),
+    GENERATE_TESTS: getCommands("generate.tests"),
+    UPDATE_TESTS: getCommands("update.tests"),
+    GENERATE_COMMAND: getCommands("generate.command"),
+    SORT_SINGLE_PARAM_ATTRS: getCommands("sort.singleParamAttributes"),
+    SORT_DOCUMENT_PARAMS_ATTRS: getCommands("sort.documentParamsAttributes"),
+    DISCOVER_TESTS_IN_WORKSPACE: getCommands("tests.discoverInWorkspace"),
+    DISCOVER_TESTS_IN_DOCUMENT: getCommands("tests.discoverInDocument"),
+    PLANEMO_OPEN_SETTINGS: getCommands("planemo.openSettings"),
+    OPEN_TERMINAL_AT_DIRECTORY_ITEM: getCommands("openTerminalAtDirectory"),
+    GENERATE_EXPANDED_DOCUMENT: getCommands("generate.expandedDocument"),
+    PREVIEW_EXPANDED_DOCUMENT: getCommands("preview.expandedDocument"),
+    INSERT_PARAM_REFERENCE: getCommands("insert.paramReference"),
+    INSERT_PARAM_FILTER_REFERENCE: getCommands("insert.paramFilterReference"),
+} as const;
 
 interface GeneratedSnippetResult {
     snippet: string;
@@ -159,8 +158,8 @@ function setupInsertParamReference(client: LanguageClient, context: ExtensionCon
 
 function setupAutoCloseTags(client: LanguageClient, context: ExtensionContext) {
     const tagProvider = async (document: TextDocument, position: Position) => {
-        let param = client.code2ProtocolConverter.asTextDocumentPositionParams(document, position);
-        let text = (await commands.executeCommand(Commands.AUTO_CLOSE_TAGS.external, param)) as AutoCloseTagResult;
+        const param = client.code2ProtocolConverter.asTextDocumentPositionParams(document, position);
+        const text = (await commands.executeCommand(Commands.AUTO_CLOSE_TAGS.external, param)) as AutoCloseTagResult;
         return text;
     };
     context.subscriptions.push(activateTagClosing(tagProvider));
@@ -185,8 +184,8 @@ async function requestSortSingleParamAttrs(client: LanguageClient, command: stri
         activeEditor.edit((builder) => {
             builder.replace(range, response.text);
         });
-    } catch (err: any) {
-        window.showErrorMessage(err);
+    } catch (err) {
+        window.showErrorMessage(getErrorMessage(err));
     }
 }
 
@@ -212,9 +211,9 @@ async function requestSortDocumentParamsAttrs(client: LanguageClient, command: s
             }
         });
         logger.info(`Applied ${response.length} text replacements`);
-    } catch (err: any) {
+    } catch (err) {
         logger.error(`Failed to apply text replacements: ${err}`);
-        window.showErrorMessage(err);
+        window.showErrorMessage(getErrorMessage(err));
     }
 }
 
@@ -256,9 +255,9 @@ async function requestInsertSnippet(client: LanguageClient, command: string) {
             activeEditor.insertSnippet(snippet, position);
         }
         logger.info(`Successfully inserted snippet for ${command}`);
-    } catch (err: any) {
+    } catch (err) {
         logger.error(`Failed to insert snippet: ${err}`);
-        window.showErrorMessage(err);
+        window.showErrorMessage(getErrorMessage(err));
     }
 }
 
@@ -293,8 +292,8 @@ async function requestWorkspaceEdits(client: LanguageClient, command: string) {
         });
         // Format the document after the edits
         await commands.executeCommand("editor.action.formatDocument");
-    } catch (err: any) {
-        window.showErrorMessage(err);
+    } catch (err) {
+        window.showErrorMessage(getErrorMessage(err));
     }
 }
 
@@ -321,12 +320,12 @@ async function pickParamReferenceToInsert(
         activeEditor.edit((editBuilder) => {
             editBuilder.insert(activeEditor.selection.active, selected);
         });
-    } catch (err: any) {
-        window.showErrorMessage(err);
+    } catch (err) {
+        window.showErrorMessage(getErrorMessage(err));
     }
 }
 
-async function ensureDocumentIsSaved(editor: TextEditor): Promise<Boolean> {
+async function ensureDocumentIsSaved(editor: TextEditor): Promise<boolean> {
     if (editor.document.isDirty) {
         await editor.document.save();
     }
