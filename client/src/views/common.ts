@@ -7,7 +7,7 @@ export class DirectoryTreeItem extends TreeItem {
         public readonly label: string,
         public readonly directoryUri: Uri,
         public readonly tooltip?: string | undefined,
-        public readonly collapsibleState: TreeItemCollapsibleState = TreeItemCollapsibleState.None
+        public readonly collapsibleState: TreeItemCollapsibleState = TreeItemCollapsibleState.None,
     ) {
         super(label, collapsibleState);
         this.description = directoryUri.fsPath;

@@ -29,14 +29,8 @@ suite("Validation Tests", () => {
         const { editor, document } = await openTempDocumentInEditor("<tool></tool>");
         await triggerValidationOnSave(editor, document.uri);
 
-        assertDiagnosticMessageExists(
-            document.uri,
-            "Element 'tool': The attribute 'id' is required but missing."
-        );
-        assertDiagnosticMessageExists(
-            document.uri,
-            "Element 'tool': The attribute 'name' is required but missing."
-        );
+        assertDiagnosticMessageExists(document.uri, "Element 'tool': The attribute 'id' is required but missing.");
+        assertDiagnosticMessageExists(document.uri, "Element 'tool': The attribute 'name' is required but missing.");
     });
 
     test("Invalid tool document with syntax error should return diagnostic", async () => {

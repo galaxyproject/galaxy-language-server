@@ -25,9 +25,7 @@ async function showErrorWithOutput(message: string): Promise<void> {
  * a problem or the user cancelled the installation.
  * @param context The extension context
  */
-export async function installLanguageServer(
-    context: ExtensionContext
-): Promise<string | undefined> {
+export async function installLanguageServer(context: ExtensionContext): Promise<string | undefined> {
     const storageManager = new LocalStorageService(context.globalState);
     const packageManager = await PackageManagerFactory.create(execAsync);
     const pythonFinder = new PythonFinder(execAsync);
@@ -37,7 +35,7 @@ export async function installLanguageServer(
         context.extensionPath,
         Constants.LS_VENV_NAME,
         packageManager,
-        execAsync
+        execAsync,
     );
 
     if (environment.exists()) {
@@ -46,7 +44,7 @@ export async function installLanguageServer(
             const isInstalled = await packageManager.isPackageInstalled(
                 venvPython,
                 Constants.GALAXY_LS_PACKAGE,
-                Constants.GALAXY_LS_VERSION
+                Constants.GALAXY_LS_VERSION,
             );
             if (isInstalled) {
                 logger.info(`${Constants.GALAXY_LS_PACKAGE} already installed at ${environment.getEnvironmentPath()}`);
@@ -58,7 +56,7 @@ export async function installLanguageServer(
             // temporary build prefix like /install). Delete it so it gets recreated.
             logger.warn(
                 `Virtual environment at ${environment.getEnvironmentPath()} is broken ` +
-                `(base Python may have moved or been removed). Deleting and recreating...`
+                    `(base Python may have moved or been removed). Deleting and recreating...`,
             );
             removeDirectory(environment.getEnvironmentPath());
         }
@@ -82,7 +80,8 @@ export async function installLanguageServer(
                     const discoveryResult = await pythonFinder.findPython(storedPython);
 
                     if (!discoveryResult.success || !discoveryResult.pythonPath) {
-                        const message = discoveryResult.error || ERROR_MESSAGES.PYTHON_REQUIRED(Constants.REQUIRED_PYTHON_VERSION);
+                        const message =
+                            discoveryResult.error || ERROR_MESSAGES.PYTHON_REQUIRED(Constants.REQUIRED_PYTHON_VERSION);
                         logger.error(`Python discovery failed: ${message}`);
                         await showErrorWithOutput(message);
                         throw new Error(message);
@@ -112,7 +111,7 @@ export async function installLanguageServer(
                 const installResult = await packageManager.install(
                     venvPython,
                     Constants.GALAXY_LS_PACKAGE,
-                    Constants.GALAXY_LS_VERSION
+                    Constants.GALAXY_LS_VERSION,
                 );
 
                 if (!installResult.success) {
@@ -134,7 +133,7 @@ export async function installLanguageServer(
                 await showErrorWithOutput(err.message || String(err));
                 throw err;
             }
-        }
+        },
     );
 }
 
@@ -148,12 +147,7 @@ export async function silentInstallLanguageServerForTesting(installPath: string)
     const packageManager = await PackageManagerFactory.create(execAsync);
     const pythonFinder = new PythonFinder(execAsync);
 
-    const environment = PythonEnvironment.create(
-        installPath,
-        Constants.LS_VENV_NAME,
-        packageManager,
-        execAsync
-    );
+    const environment = PythonEnvironment.create(installPath, Constants.LS_VENV_NAME, packageManager, execAsync);
 
     return window.withProgress(
         {
@@ -204,6 +198,6 @@ export async function silentInstallLanguageServerForTesting(installPath: string)
                 logger.error(`Development server installation error: ${err.message || err}`);
                 throw err;
             }
-        }
+        },
     );
 }

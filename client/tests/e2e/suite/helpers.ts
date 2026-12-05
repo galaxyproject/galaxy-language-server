@@ -61,7 +61,7 @@ export async function openFixtureInEditor(filePath: string): Promise<DocumentEdi
  */
 export async function openFixtureAndWaitForDiagnostics(
     filePath: string,
-    timeoutInMilliseconds: number = 5000
+    timeoutInMilliseconds: number = 5000,
 ): Promise<DocumentEditor> {
     const docUri = getDocUri(filePath);
     const docEditor = await activateAndOpenInEditor(docUri);
@@ -75,7 +75,7 @@ export async function openFixtureAndWaitForDiagnostics(
  */
 export async function openFixtureAndWaitForDiagnosticsToSettle(
     filePath: string,
-    timeoutInMilliseconds: number = 5000
+    timeoutInMilliseconds: number = 5000,
 ): Promise<DocumentEditor> {
     const docUri = getDocUri(filePath);
     return openAndWaitForDiagnosticsToSettle(docUri, timeoutInMilliseconds);
@@ -93,7 +93,7 @@ export async function sleep(ms: number): Promise<void> {
 function waitForDiagnosticsChange(
     docUri: vscode.Uri,
     timeoutInMilliseconds: number,
-    predicate: () => boolean = alwaysTrue
+    predicate: () => boolean = alwaysTrue,
 ): Promise<void> {
     return new DiagnosticsWaiter(docUri, timeoutInMilliseconds, predicate).wait();
 }
@@ -119,7 +119,7 @@ export async function waitForDiagnostics(docUri: vscode.Uri, timeoutInMillisecon
  */
 export async function openAndWaitForDiagnosticsToSettle(
     docUri: vscode.Uri,
-    timeoutInMilliseconds: number = 5000
+    timeoutInMilliseconds: number = 5000,
 ): Promise<DocumentEditor> {
     await activate();
     // Register the listener BEFORE opening so we never miss the event.
@@ -144,10 +144,7 @@ const tempFilePaths: string[] = [];
  */
 export async function openTempDocumentInEditor(content: string): Promise<DocumentEditor> {
     await activate();
-    const tmpFile = path.join(
-        os.tmpdir(),
-        `gls-test-${Date.now()}-${Math.random().toString(36).slice(2)}.xml`
-    );
+    const tmpFile = path.join(os.tmpdir(), `gls-test-${Date.now()}-${Math.random().toString(36).slice(2)}.xml`);
     fs.writeFileSync(tmpFile, content, "utf-8");
     tempFilePaths.push(tmpFile);
     const docUri = vscode.Uri.file(tmpFile);
@@ -164,7 +161,11 @@ export async function openTempDocumentInEditor(content: string): Promise<Documen
 export function deleteTempDocuments(): void {
     while (tempFilePaths.length > 0) {
         const filePath = tempFilePaths.pop()!;
-        try { fs.unlinkSync(filePath); } catch { /* already gone */ }
+        try {
+            fs.unlinkSync(filePath);
+        } catch {
+            /* already gone */
+        }
     }
 }
 
@@ -177,7 +178,7 @@ export function deleteTempDocuments(): void {
 export async function triggerValidationOnSave(
     editor: vscode.TextEditor,
     docUri: vscode.Uri,
-    timeout = 5000
+    timeout = 5000,
 ): Promise<void> {
     const document = editor.document;
     const endPos = document.positionAt(document.getText().length);
@@ -197,7 +198,7 @@ export async function triggerValidationOnSave(
 export function getDocPath(filePath: string): string {
     return path.resolve(
         __dirname,
-        path.join("..", "..", "..", "..", "..", "server", "galaxyls", "tests", "files", filePath)
+        path.join("..", "..", "..", "..", "..", "server", "galaxyls", "tests", "files", filePath),
     );
 }
 
@@ -216,17 +217,17 @@ export async function assertDiagnostics(docUri: vscode.Uri, expectedDiagnostics:
         assert.equal(
             actualDiagnostic.message,
             expectedDiagnostic.message,
-            `On diagnostic: ${actualDiagnostic.message}`
+            `On diagnostic: ${actualDiagnostic.message}`,
         );
         assert.deepEqual(
             actualDiagnostic.range,
             expectedDiagnostic.range,
-            `On diagnostic: ${actualDiagnostic.message}`
+            `On diagnostic: ${actualDiagnostic.message}`,
         );
         assert.equal(
             actualDiagnostic.severity,
             expectedDiagnostic.severity,
-            `On diagnostic: ${actualDiagnostic.message}`
+            `On diagnostic: ${actualDiagnostic.message}`,
         );
     }
 }
@@ -256,7 +257,7 @@ export function assertHasErrors(docUri: vscode.Uri): void {
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.ok(
         diagnostics.some((d) => d.severity === vscode.DiagnosticSeverity.Error),
-        "Document should have at least one error diagnostic"
+        "Document should have at least one error diagnostic",
     );
 }
 
@@ -267,7 +268,7 @@ export function assertDiagnosticMessageExists(docUri: vscode.Uri, expectedMessag
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.ok(
         diagnostics.some((d) => d.message === expectedMessage),
-        `Expected to find diagnostic with message: "${expectedMessage}"`
+        `Expected to find diagnostic with message: "${expectedMessage}"`,
     );
 }
 
@@ -304,7 +305,7 @@ export async function executeCommandAndExpectSuccess<T>(command: string, ...args
 export async function saveAndWaitForDiagnostics(
     document: vscode.TextDocument,
     severityFilter: vscode.DiagnosticSeverity | null = null,
-    timeoutInMilliseconds: number = 5000
+    timeoutInMilliseconds: number = 5000,
 ): Promise<vscode.Diagnostic[]> {
     const settled = waitForDiagnosticsChangeAfterSave(document.uri, timeoutInMilliseconds);
     await document.save();
@@ -416,8 +417,8 @@ class DiagnosticsWaiter {
     constructor(
         private readonly docUri: vscode.Uri,
         private readonly timeoutInMilliseconds: number,
-        private readonly predicate: () => boolean
-    ) { }
+        private readonly predicate: () => boolean,
+    ) {}
 
     public wait(): Promise<void> {
         return new Promise<void>((resolve) => {

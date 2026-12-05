@@ -21,7 +21,7 @@ interface IQueuedTestRun {
 export function setupTesting(
     client: LanguageClient,
     context: vscode.ExtensionContext,
-    configFactory: IConfigurationFactory
+    configFactory: IConfigurationFactory,
 ) {
     const testProvider = new LanguageServerTestProvider(client);
     const planemoTestRunner = new PlanemoTestRunner();
@@ -67,7 +67,11 @@ export function setupTesting(
         const runTestQueue = async () => {
             for (const testRun of queue) {
                 if (!cancellation.isCancellationRequested) {
-                    await planemoTestRunner.run(configFactory.getConfiguration().planemo(), testRun.requestedNodes, run);
+                    await planemoTestRunner.run(
+                        configFactory.getConfiguration().planemo(),
+                        testRun.requestedNodes,
+                        run,
+                    );
                 }
             }
             run.end();
@@ -110,7 +114,7 @@ export function setupTesting(
                 const supportsIndividualTestRun = await individualTestSupport.get();
                 await refreshAllTestsInWorkspace(testProvider, controller, configFactory, supportsIndividualTestRun);
             }
-        })
+        }),
     );
 }
 
@@ -157,7 +161,7 @@ async function updateTestNodeFromDocument(
     testProvider: ITestsProvider,
     document: vscode.TextDocument,
     controller: vscode.TestController,
-    supportsIndividualTestRun: boolean
+    supportsIndividualTestRun: boolean,
 ) {
     if (!isGalaxyToolDocument(document)) {
         return;
@@ -186,7 +190,7 @@ async function refreshAllTestsInWorkspace(
     testProvider: ITestsProvider,
     controller: vscode.TestController,
     configFactory: IConfigurationFactory,
-    supportsIndividualTestRun: boolean
+    supportsIndividualTestRun: boolean,
 ) {
     clearAllTestItems(controller);
     const planemoConfig = configFactory.getConfiguration().planemo();
@@ -220,7 +224,7 @@ function clearAllTestItems(controller: vscode.TestController) {
 function refreshTestsFromSuite(
     controller: vscode.TestController,
     toolTestSuite: ToolTestSuite,
-    supportsIndividualTestRun: boolean
+    supportsIndividualTestRun: boolean,
 ): vscode.TestItem | undefined {
     const suite = controller.createTestItem(toolTestSuite.id, toolTestSuite.label, toolTestSuite.uri);
     if (!suite.uri) return undefined;
@@ -255,7 +259,7 @@ function gatherRunnableTestItems(collection: vscode.TestItemCollection) {
 
 function createQueuedTestRuns(
     requestedTests: Iterable<vscode.TestItem>,
-    excludedNodes: ReadonlySet<vscode.TestItem>
+    excludedNodes: ReadonlySet<vscode.TestItem>,
 ): IQueuedTestRun[] {
     const queuedRuns = new Map<string, IQueuedTestRun>();
 

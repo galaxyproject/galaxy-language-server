@@ -36,7 +36,7 @@ class CommandProcessExecution implements IProcessExecution {
         });
         this.pid = this.commandProcess.pid;
         this.acceptedExitCodes = configuration?.acceptedExitCodes || [0, 1];
-        
+
         if (this.pid) {
             logger.debug(`Process started with PID: ${this.pid}`);
         } else {
@@ -85,7 +85,7 @@ class CommandProcessExecution implements IProcessExecution {
 export function runProcess(
     command: string,
     args?: string[],
-    configuration?: IProcessRunConfiguration
+    configuration?: IProcessRunConfiguration,
 ): IProcessExecution {
     return new CommandProcessExecution(command, args, configuration);
 }

@@ -21,7 +21,7 @@ export class GalaxyToolsExpandedDocumentContentProvider implements TextDocumentC
         const finalUri = this.convertToFileUri(uri);
         const result = await commands.executeCommand<GeneratedExpandedDocument>(
             Commands.GENERATE_EXPANDED_DOCUMENT.internal,
-            finalUri
+            finalUri,
         );
         if (result === undefined) {
             return "Can not expand the requested document.";

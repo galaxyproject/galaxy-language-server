@@ -320,8 +320,8 @@
     "watch": "node esbuild.js --watch",
     "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
     "lint": "eslint",
-    "prettier": "prettier 'src/**/*.ts'",
-    "prettier:fix": "prettier --write 'src/**/*.ts'",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test-compile": "tsc --project . --outDir out",
     "pretest:e2e": "node esbuild.js && npm run test-compile",
     "test:e2e": "node ./out/tests//e2e/runTests.js"

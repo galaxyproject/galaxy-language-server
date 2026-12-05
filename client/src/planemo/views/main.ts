@@ -17,6 +17,6 @@ export function registerViews(client: LanguageClient, context: ExtensionContext,
             if (needsReload) {
                 configTreeDataProvider.refresh();
             }
-        })
+        }),
     );
 }

@@ -9,7 +9,7 @@ import { ExecAsyncFn } from "./types";
  * Service for discovering and validating Python installations.
  */
 export class PythonFinder implements IPythonFinder {
-    constructor(private execAsync: ExecAsyncFn) { }
+    constructor(private execAsync: ExecAsyncFn) {}
 
     async findPython(storedPythonPath?: string | null): Promise<PythonDiscoveryResult> {
         // Try stored Python path first
@@ -25,7 +25,9 @@ export class PythonFinder implements IPythonFinder {
         }
 
         // Try configured Python path
-        const configuredPython = workspace.getConfiguration("python").get<string>("pythonPath", this.getPythonCrossPlatform());
+        const configuredPython = workspace
+            .getConfiguration("python")
+            .get<string>("pythonPath", this.getPythonCrossPlatform());
         logger.debug(`Checking configured Python: ${configuredPython}`);
         const configResult = await this.validatePython(configuredPython);
         if (configResult.success) {
@@ -35,7 +37,7 @@ export class PythonFinder implements IPythonFinder {
 
         return {
             success: false,
-            error: ERROR_MESSAGES.PYTHON_REQUIRED(Constants.REQUIRED_PYTHON_VERSION)
+            error: ERROR_MESSAGES.PYTHON_REQUIRED(Constants.REQUIRED_PYTHON_VERSION),
         };
     }
 
@@ -47,7 +49,7 @@ export class PythonFinder implements IPythonFinder {
                 return {
                     success: false,
                     error: ERROR_MESSAGES.VERSION_CHECK_FAILED,
-                    pythonPath
+                    pythonPath,
                 };
             }
 
@@ -58,14 +60,14 @@ export class PythonFinder implements IPythonFinder {
                 return {
                     success: true,
                     pythonPath,
-                    version: { major, minor, patch }
+                    version: { major, minor, patch },
                 };
             } else {
                 return {
                     success: false,
                     error: `Python version ${major}.${minor}.${patch} does not meet requirements (${Constants.REQUIRED_PYTHON_VERSION})`,
                     pythonPath,
-                    version: { major, minor, patch }
+                    version: { major, minor, patch },
                 };
             }
         } catch (err: any) {
@@ -73,7 +75,7 @@ export class PythonFinder implements IPythonFinder {
             return {
                 success: false,
                 error: err.message || ERROR_MESSAGES.VERSION_CHECK_FAILED,
-                pythonPath
+                pythonPath,
             };
         }
     }

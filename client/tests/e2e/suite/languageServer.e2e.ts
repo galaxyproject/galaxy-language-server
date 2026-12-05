@@ -23,10 +23,7 @@ suite("Language Server Tests", () => {
         const { editor, document } = await openFixtureInEditor("simple_params_01.xml");
 
         // Remove the first character of the XML opening tag to make it invalid
-        const edit = new vscode.TextEdit(
-            new vscode.Range(new vscode.Position(0, 0), new vscode.Position(0, 1)),
-            ""
-        );
+        const edit = new vscode.TextEdit(new vscode.Range(new vscode.Position(0, 0), new vscode.Position(0, 1)), "");
         await editor.edit((editBuilder) => editBuilder.replace(edit.range, edit.newText));
 
         // Wait for the language server to process the now-invalid document

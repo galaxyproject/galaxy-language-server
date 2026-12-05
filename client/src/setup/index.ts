@@ -1,6 +1,6 @@
 /**
  * Public API for the Python environment setup system.
- * 
+ *
  * This module provides the main entry points for installing and managing
  * the Galaxy Language Server Python package in a virtual environment.
  */
@@ -18,15 +18,11 @@ export type {
     IPythonEnvironment,
     PythonDiscoveryResult,
     InstallationResult,
-    EnvironmentInfo
+    EnvironmentInfo,
 } from "./interfaces";
 
 // Export custom errors
-export {
-    PythonNotFoundError,
-    InstallationError,
-    VersionMismatchError
-} from "./interfaces";
+export { PythonNotFoundError, InstallationError, VersionMismatchError } from "./interfaces";
 
 // Export factory classes for advanced usage
 export { PackageManagerFactory } from "./packageManager";

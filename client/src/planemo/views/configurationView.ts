@@ -27,7 +27,7 @@ const PLANEMO_BINARY = "planemo";
 
 export function registerConfigTreeDataProvider(
     context: ExtensionContext,
-    configFactory: IConfigurationFactory
+    configFactory: IConfigurationFactory,
 ): PlanemoConfigTreeDataProvider {
     const treeDataProvider = new PlanemoConfigTreeDataProvider(configFactory);
     const treeView = window.createTreeView("planemo-config", {
@@ -43,7 +43,7 @@ export class PlanemoConfigTreeItem extends TreeItem {
     constructor(
         public readonly label: string,
         public readonly collapsibleState: TreeItemCollapsibleState = TreeItemCollapsibleState.Collapsed,
-        public getItemChildren?: (planemoConfig: IPlanemoConfiguration) => Promise<TreeItem[]>
+        public getItemChildren?: (planemoConfig: IPlanemoConfiguration) => Promise<TreeItem[]>,
     ) {
         super(label, collapsibleState);
     }
@@ -55,7 +55,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
     >();
     readonly onDidChangeTreeData: Event<TreeItem | undefined | void> = this._onDidChangeTreeData.event;
 
-    constructor(private configFactory: IConfigurationFactory) { }
+    constructor(private configFactory: IConfigurationFactory) {}
 
     refresh(): void {
         this._onDidChangeTreeData.fire();

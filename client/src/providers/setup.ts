@@ -9,11 +9,11 @@ export function setupProviders(client: LanguageClient, context: ExtensionContext
     context.subscriptions.push(
         languages.registerCodeActionsProvider(Constants.LANGUAGE_ID, codeActionProvider, {
             providedCodeActionKinds: GalaxyToolsCodeActionProvider.providedCodeActionKinds,
-        })
+        }),
     );
 
     const expandedDocumentProvider = GalaxyToolsExpandedDocumentContentProvider.getInstance();
     context.subscriptions.push(
-        workspace.registerTextDocumentContentProvider(Constants.EXPAND_DOCUMENT_SCHEMA, expandedDocumentProvider)
+        workspace.registerTextDocumentContentProvider(Constants.EXPAND_DOCUMENT_SCHEMA, expandedDocumentProvider),
     );
 }

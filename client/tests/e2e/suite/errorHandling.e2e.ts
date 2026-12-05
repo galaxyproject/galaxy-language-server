@@ -30,7 +30,7 @@ suite("Error Handling Tests", () => {
         ].join("\n");
         const fullRange = new vscode.Range(
             new vscode.Position(0, 0),
-            document.lineAt(document.lineCount - 1).range.end
+            document.lineAt(document.lineCount - 1).range.end,
         );
         await editor.edit((editBuilder) => editBuilder.replace(fullRange, validToolXml));
 
@@ -39,7 +39,7 @@ suite("Error Handling Tests", () => {
         assert.equal(
             errorDiagnostics.length,
             0,
-            "Required attribute errors should be gone after adding valid id and name attributes"
+            "Required attribute errors should be gone after adding valid id and name attributes",
         );
     });
 });

@@ -16,8 +16,7 @@ export const SHOW_OUTPUT_BUTTON = "Show Output";
  * Error messages used throughout the setup system.
  */
 export const ERROR_MESSAGES = {
-    PYTHON_REQUIRED: (version: string) =>
-        `Python ${version} is required in order to use the language server features.`,
+    PYTHON_REQUIRED: (version: string) => `Python ${version} is required in order to use the language server features.`,
 
     INSTALLATION_FAILED:
         "There was a problem trying to install the Galaxy language server. Open the 'Galaxy Tools Language Server' Output panel for details or try reloading VS Code.",
@@ -26,16 +25,12 @@ export const ERROR_MESSAGES = {
         "Failed to create the virtual environment: your Python installation appears to be managed by uv and is incompatible with 'python -m venv'. " +
         "Please install uv (https://docs.astral.sh/uv/) to resolve this issue, or configure a different Python interpreter.",
 
-    VERSION_CHECK_FAILED:
-        "Failed to check Python version",
+    VERSION_CHECK_FAILED: "Failed to check Python version",
 
-    ENVIRONMENT_CREATION_FAILED:
-        "Failed to create virtual environment",
+    ENVIRONMENT_CREATION_FAILED: "Failed to create virtual environment",
 
-    PACKAGE_INSTALLATION_FAILED: (packageName: string) =>
-        `Failed to install Python package ${packageName}`,
+    PACKAGE_INSTALLATION_FAILED: (packageName: string) => `Failed to install Python package ${packageName}`,
 };
-
 
 /**
  * Progress messages shown during installation.

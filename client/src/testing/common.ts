@@ -23,7 +23,7 @@ export class ToolTestSuite {
         public readonly label: string,
         public readonly uri: Uri,
         public readonly range: Range,
-        public readonly children: Array<ToolTestCase>
+        public readonly children: Array<ToolTestCase>,
     ) {}
 }
 
@@ -35,7 +35,7 @@ export class ToolTestCase {
         public readonly id: string,
         public readonly label: string,
         public readonly uri: Uri,
-        public readonly range: Range
+        public readonly range: Range,
     ) {}
 }
 

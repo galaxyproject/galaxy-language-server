@@ -33,6 +33,8 @@ jobs:
         run: npx tsc --noEmit --project tsconfig.json
       - name: Lint
         run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
       - name: Run integration tests
         run: xvfb-run -a npm run test:e2e
         if: runner.os == 'Linux'

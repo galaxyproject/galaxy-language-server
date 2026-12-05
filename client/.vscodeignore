@@ -10,3 +10,5 @@ out/**
 tests/**
 tsconfig.json
 esbuild.js
+.prettierrc.json
+.prettierignore
