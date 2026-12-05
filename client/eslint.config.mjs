@@ -11,9 +11,5 @@ export default defineConfig(
         languageOptions: {
             parser: tseslint.parser,
         },
-        rules: {
-            semi: ["error", "always"],
-            quotes: ["error", "double", { avoidEscape: true, allowTemplateLiterals: true }],
-        },
     },
 );
