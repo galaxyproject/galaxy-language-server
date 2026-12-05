@@ -15,7 +15,7 @@ on:
         required: true
 
 env:
-  PYTHON_VERSION: "3.10"
+  PYTHON_VERSION: "3.11"
   VSCE_VERSION: "4.1.1"
   OVSX_VERSION: "1.4.0"
   TAG: ${{ inputs.tag || github.ref_name }}
