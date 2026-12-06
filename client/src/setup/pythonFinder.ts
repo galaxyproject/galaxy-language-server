@@ -4,6 +4,7 @@ import { ERROR_MESSAGES } from "./constants";
 import { logger } from "../logger";
 import { Constants } from "../constants";
 import { ExecAsyncFn } from "./types";
+import { getErrorMessage } from "../utils";
 
 /**
  * Service for discovering and validating Python installations.
@@ -70,11 +71,11 @@ export class PythonFinder implements IPythonFinder {
                     version: { major, minor, patch },
                 };
             }
-        } catch (err: any) {
-            logger.warn(`Python validation failed for ${pythonPath}: ${err}`);
+        } catch (err) {
+            logger.warn(`Python validation failed for ${pythonPath}`, err);
             return {
                 success: false,
-                error: err.message || ERROR_MESSAGES.VERSION_CHECK_FAILED,
+                error: getErrorMessage(err) || ERROR_MESSAGES.VERSION_CHECK_FAILED,
                 pythonPath,
             };
         }
@@ -92,8 +93,8 @@ export class PythonFinder implements IPythonFinder {
             }
 
             return numbers.map((v) => Number.parseInt(v, 10));
-        } catch (err: any) {
-            logger.warn(`Failed to get Python version from ${pythonPath}: ${err}`);
+        } catch (err) {
+            logger.warn(`Failed to get Python version from ${pythonPath}`, err);
             return undefined;
         }
     }

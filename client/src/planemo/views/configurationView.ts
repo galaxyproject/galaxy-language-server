@@ -87,7 +87,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
                 getItemChildren: async (planemoConfig) => {
                     const versionItem = await this.getPlanemoVersionItem(planemoConfig);
                     const pathItem = await this.getPlanemoPathItem(planemoConfig);
-                    const galaxyItem = await this.getPlanemoGalaxyItem(planemoConfig);
+                    const galaxyItem = this.getPlanemoGalaxyItem();
 
                     return [versionItem, pathItem, galaxyItem];
                 },
@@ -127,7 +127,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
                 }
             }
             return planemoPathInConfig;
-        } catch (err: any) {
+        } catch {
             return UNKNOWN;
         }
     }
@@ -137,12 +137,12 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
             const version = await getPlanemoVersion(planemoConfig.binaryPath());
             return isKnownPlanemoVersion(version) ? version : UNKNOWN;
         } catch (error) {
-            logger.warn(`Failed to get Planemo version: ${error}`);
+            logger.warn("Failed to get Planemo version", error);
             return UNKNOWN;
         }
     }
 
-    private async getPlanemoGalaxyItem(planemoConfig: IPlanemoConfiguration): Promise<PlanemoConfigTreeItem> {
+    private getPlanemoGalaxyItem(): PlanemoConfigTreeItem {
         const item: PlanemoConfigTreeItem = {
             label: GALAXY_LABEL,
             description: "instance used by Planemo",
@@ -189,7 +189,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
             }
             return version ?? UNKNOWN;
         } catch (error) {
-            logger.warn(`Failed to get Galaxy version: ${error}`);
+            logger.warn("Failed to get Galaxy version", error);
             return UNKNOWN;
         }
     }

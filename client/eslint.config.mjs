@@ -8,8 +8,12 @@ export default defineConfig(
     },
     {
         files: ["src/**/*.ts", "tests/**/*.ts"],
+        extends: [tseslint.configs.recommendedTypeChecked],
         languageOptions: {
-            parser: tseslint.parser,
+            parserOptions: {
+                projectService: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
         },
     },
 );

@@ -1,7 +1,7 @@
 import { ExtensionContext, ProgressLocation, window } from "vscode";
 import { LocalStorageService } from "../configuration/storage";
 import { Constants } from "../constants";
-import { execAsync, forceDeleteDirectory as removeDirectory } from "../utils";
+import { execAsync, forceDeleteDirectory as removeDirectory, getErrorMessage } from "../utils";
 import { logger } from "../logger";
 import { PackageManagerFactory } from "./packageManager";
 import { PythonFinder } from "./pythonFinder";
@@ -128,9 +128,9 @@ export async function installLanguageServer(context: ExtensionContext): Promise<
                 }
 
                 return venvPython;
-            } catch (err: any) {
-                logger.error(`Language server installation error: ${err}`);
-                await showErrorWithOutput(err.message || String(err));
+            } catch (err) {
+                logger.error("Language server installation error", err);
+                await showErrorWithOutput(getErrorMessage(err));
                 throw err;
             }
         },
@@ -194,8 +194,8 @@ export async function silentInstallLanguageServerForTesting(installPath: string)
                 logger.info(`${Constants.GALAXY_LS_PACKAGE} development version installed successfully`);
 
                 return venvPython;
-            } catch (err: any) {
-                logger.error(`Development server installation error: ${err.message || err}`);
+            } catch (err) {
+                logger.error("Development server installation error", err);
                 throw err;
             }
         },

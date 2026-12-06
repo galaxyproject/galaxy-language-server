@@ -155,6 +155,15 @@ export async function openTempDocumentInEditor(content: string): Promise<Documen
 }
 
 /**
+ * Opens a temp copy of a committed fixture file, so a test can edit and save
+ * it without changing the fixture.
+ */
+export async function openTempCopyOfFixtureInEditor(filePath: string): Promise<DocumentEditor> {
+    const content = fs.readFileSync(getDocPath(filePath), "utf-8");
+    return openTempDocumentInEditor(content);
+}
+
+/**
  * Deletes all temp files registered by openTempDocumentInEditor().
  * Call this in teardown via teardownTest().
  */
@@ -206,7 +215,7 @@ export function getDocUri(filePath: string): vscode.Uri {
     return vscode.Uri.file(getDocPath(filePath));
 }
 
-export async function assertDiagnostics(docUri: vscode.Uri, expectedDiagnostics: vscode.Diagnostic[]): Promise<void> {
+export function assertDiagnostics(docUri: vscode.Uri, expectedDiagnostics: vscode.Diagnostic[]): void {
     const actualDiagnostics = vscode.languages.getDiagnostics(docUri);
 
     assert.equal(actualDiagnostics.length, expectedDiagnostics.length);
@@ -236,7 +245,7 @@ export async function assertDiagnostics(docUri: vscode.Uri, expectedDiagnostics:
  * Asserts that the given document has no diagnostics i.e. is valid.
  * @param docUri document URI
  */
-export async function assertValid(docUri: vscode.Uri): Promise<void> {
+export function assertValid(docUri: vscode.Uri): void {
     const actualDiagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(actualDiagnostics.length, 0);
 }
@@ -292,7 +301,7 @@ export function getWarningDiagnostics(docUri: vscode.Uri): vscode.Diagnostic[] {
  * Executes a VS Code command and asserts that the result exists and has no error.
  * Returns the command result for further assertions.
  */
-export async function executeCommandAndExpectSuccess<T>(command: string, ...args: any[]): Promise<T> {
+export async function executeCommandAndExpectSuccess<T>(command: string, ...args: unknown[]): Promise<T> {
     const result = await vscode.commands.executeCommand<T>(command, ...args);
     assert.ok(result, `Command "${command}" should return a result`);
     return result;

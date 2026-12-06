@@ -8,9 +8,9 @@ export class LanguageServerTestProvider implements ITestsProvider {
     constructor(private readonly client: LanguageClient) {}
 
     async discoverWorkspaceTests(): Promise<Array<ToolTestSuite>> {
-        const response = (await commands.executeCommand(
+        const response = await commands.executeCommand<Array<IToolTestSuite>>(
             Commands.DISCOVER_TESTS_IN_WORKSPACE.external,
-        )) as Array<IToolTestSuite>;
+        );
         if (!response) return [];
 
         const testSuites: Array<ToolTestSuite> = [];
@@ -23,10 +23,10 @@ export class LanguageServerTestProvider implements ITestsProvider {
 
     async discoverTestsInDocument(document: TextDocument): Promise<ToolTestSuite | undefined> {
         const param = this.client.code2ProtocolConverter.asTextDocumentIdentifier(document);
-        const response = (await commands.executeCommand(
+        const response = await commands.executeCommand<IToolTestSuite>(
             Commands.DISCOVER_TESTS_IN_DOCUMENT.external,
             param,
-        )) as IToolTestSuite;
+        );
         if (!response) return undefined;
 
         const suiteData = this.buildSuiteData(response);

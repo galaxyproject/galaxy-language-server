@@ -6,7 +6,7 @@ import { Constants } from "../../constants";
 import { IProcessExecution, runProcess } from "../../processRunner";
 import { CRLF, testDataMap, ToolTestCase, ToolTestSuite } from "../../testing/common";
 import { ITestRunner } from "../../testing/testRunner";
-import { OutputHighlight } from "../../utils";
+import { getErrorMessage, OutputHighlight } from "../../utils";
 import { IPlanemoConfiguration } from "../configuration";
 import { parseTestStates } from "./testsReportParser";
 import { logger } from "../../logger";
@@ -31,7 +31,7 @@ export class PlanemoTestRunner implements ITestRunner {
         testNodes: TestItem | readonly TestItem[],
         runInstance: TestRun,
     ): Promise<void> {
-        const requestedNodes = Array.isArray(testNodes) ? [...testNodes] : [testNodes];
+        const requestedNodes = [testNodes].flat();
         const resolvedRunTarget = this.resolveRunTarget(requestedNodes);
         if (!resolvedRunTarget) {
             const fallbackNode = requestedNodes[0];
@@ -110,10 +110,13 @@ export class PlanemoTestRunner implements ITestRunner {
 
             runInstance.appendOutput(`Completed ${OutputHighlight.green(targetNode.id)} tool testing${CRLF}${CRLF}`);
             runInstance.appendOutput(`See full test report: ${OutputHighlight.yellow(htmlReportFile)}${CRLF}`);
-        } catch (err: any) {
-            logger.error(`Test execution failed for ${executionId}: ${err}`);
+        } catch (err) {
+            logger.error(`Test execution failed for ${executionId}`, err);
             resolvedNodes.forEach((node) =>
-                runInstance.errored(node, new TestMessage(`Unexpected error when running tests:\n${err}`)),
+                runInstance.errored(
+                    node,
+                    new TestMessage(`Unexpected error when running tests:\n${getErrorMessage(err)}`),
+                ),
             );
         } finally {
             this.testExecutions.delete(executionId);
@@ -204,9 +207,9 @@ export class PlanemoTestRunner implements ITestRunner {
                 execution.cancel();
                 logger.debug(`Cancelled test execution for ${test}`);
             } catch (error) {
-                logger.error(`Failed to cancel test execution for ${test}: ${error}`);
+                logger.error(`Failed to cancel test execution for ${test}`, error);
                 runInstance.appendOutput(
-                    `${CRLF}Cancelling execution of ${OutputHighlight.green(test)} tests failed: ${error}${CRLF}`,
+                    `${CRLF}Cancelling execution of ${OutputHighlight.green(test)} tests failed: ${getErrorMessage(error)}${CRLF}`,
                 );
             }
         });

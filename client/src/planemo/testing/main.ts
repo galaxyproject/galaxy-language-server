@@ -44,7 +44,7 @@ export function setupTesting(
         const run = controller.createTestRun(request);
         const excludedNodes = new Set(request.exclude ?? []);
 
-        const enqueueTests = async (tests: Iterable<vscode.TestItem>) => {
+        const enqueueTests = (tests: Iterable<vscode.TestItem>) => {
             const groupedTests = createQueuedTestRuns(tests, excludedNodes);
             for (const testRun of groupedTests) {
                 if (testRun.requestedNodes.length === 0) {
@@ -81,7 +81,8 @@ export function setupTesting(
             planemoTestRunner.cancel(run);
         });
 
-        enqueueTests(request.include ?? gatherRunnableTestItems(controller.items)).then(runTestQueue);
+        enqueueTests(request.include ?? gatherRunnableTestItems(controller.items));
+        return runTestQueue();
     };
 
     controller.createRunProfile("Run Tests", vscode.TestRunProfileKind.Run, runHandler, true, runnableTag);
@@ -97,9 +98,9 @@ export function setupTesting(
             const supportsIndividualTestRun = await individualTestSupport.get();
             await updateTestNodeFromDocument(testProvider, document, controller, supportsIndividualTestRun);
         }),
-        vscode.workspace.onDidCloseTextDocument(async (document) => {
+        vscode.workspace.onDidCloseTextDocument((document) => {
             if (!configFactory.getConfiguration().planemo().testing().enabled()) return;
-            await removeTestNodeFromDocument(document, controller);
+            removeTestNodeFromDocument(document, controller);
         }),
         vscode.workspace.onDidChangeConfiguration(async (configurationChange) => {
             const sectionsToReload = [
@@ -152,7 +153,7 @@ async function getIndividualTestRunSupport(configFactory: IConfigurationFactory)
         const planemoConfig = configFactory.getConfiguration().planemo();
         return await planemoConfig.testing().supportsIndividualTestRun(planemoConfig.binaryPath());
     } catch (error) {
-        logger.warn(`Could not determine Planemo single-test support: ${error}`);
+        logger.warn("Could not determine Planemo single-test support", error);
         return false;
     }
 }
@@ -175,7 +176,7 @@ async function updateTestNodeFromDocument(
     }
 }
 
-async function removeTestNodeFromDocument(document: vscode.TextDocument, controller: vscode.TestController) {
+function removeTestNodeFromDocument(document: vscode.TextDocument, controller: vscode.TestController) {
     if (!isGalaxyToolDocument(document)) {
         return;
     }

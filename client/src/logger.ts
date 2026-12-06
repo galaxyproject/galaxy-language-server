@@ -1,4 +1,5 @@
 import { window, LogOutputChannel } from "vscode";
+import { getErrorMessage } from "./utils";
 
 /**
  * Interface for logging operations
@@ -12,13 +13,15 @@ export interface ILogger {
     /**
      * Log an error message
      * @param message The error message to log
+     * @param err Optional caught error, appended to the message
      */
-    error(message: string): void;
+    error(message: string, err?: unknown): void;
     /**
      * Log a warning message
      * @param message The warning message to log
+     * @param err Optional caught error, appended to the message
      */
-    warn(message: string): void;
+    warn(message: string, err?: unknown): void;
     /**
      * Log a debug message
      * @param message The debug message to log
@@ -60,12 +63,12 @@ class Logger implements ILogger {
         this.outputChannel.info(message);
     }
 
-    error(message: string): void {
-        this.outputChannel.error(message);
+    error(message: string, err?: unknown): void {
+        this.outputChannel.error(withError(message, err));
     }
 
-    warn(message: string): void {
-        this.outputChannel.warn(message);
+    warn(message: string, err?: unknown): void {
+        this.outputChannel.warn(withError(message, err));
     }
 
     debug(message: string): void {
@@ -86,6 +89,10 @@ class Logger implements ILogger {
     getOutputChannel(): LogOutputChannel {
         return this.outputChannel;
     }
+}
+
+function withError(message: string, err: unknown): string {
+    return err === undefined ? message : `${message}: ${getErrorMessage(err)}`;
 }
 
 // Create and export the logger instance

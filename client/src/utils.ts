@@ -2,9 +2,13 @@
 
 import * as fs from "fs";
 import { exec } from "child_process";
-import { Position, Range, TextDocument, Uri } from "vscode";
+import { Range, TextDocument, Uri } from "vscode";
 import { ICommand } from "./interfaces";
 import { Constants } from "./constants";
+
+export function getErrorMessage(err: unknown): string {
+    return err instanceof Error ? err.message : String(err);
+}
 
 export async function execAsync(command: string, options: object = {}): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -24,13 +28,7 @@ export async function execAsync(command: string, options: object = {}): Promise<
  * @param range The original Range
  */
 export function cloneRange(range: Range): Range {
-    let line = range.start.line;
-    let character = range.start.character;
-    let startPosition = new Position(line, character);
-    line = range.end.line;
-    character = range.end.character;
-    let endPosition = new Position(line, character);
-    return new Range(startPosition, endPosition);
+    return new Range(range.start.line, range.start.character, range.end.line, range.end.character);
 }
 
 export function readFile(file: fs.PathLike): Promise<string> {

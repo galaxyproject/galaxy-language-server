@@ -100,7 +100,7 @@ class GalaxyToolsPlanemoConfiguration implements IPlanemoConfiguration {
             const envPath = this.binaryPath();
             const isOnPath = (await lookpath("planemo")) !== undefined;
             return envPath !== null && envPath.endsWith("planemo") && (isOnPath || (await exists(envPath)));
-        } catch (err: any) {
+        } catch {
             return false;
         }
     }

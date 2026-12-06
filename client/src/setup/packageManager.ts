@@ -3,6 +3,7 @@ import { IPackageManager, InstallationResult } from "./interfaces";
 import { VERSION_PATTERN } from "./constants";
 import { logger } from "../logger";
 import { ExecAsyncFn } from "./types";
+import { getErrorMessage } from "../utils";
 
 /**
  * Base class for package managers with common functionality.
@@ -25,8 +26,8 @@ abstract class BasePackageManager implements IPackageManager {
                 `Package version check: ${packageName} - found ${installedVersion}, required ${requiredVersion}`,
             );
             return gte(installedVersion, requiredVersion);
-        } catch (err: any) {
-            logger.warn(`Failed to check package version for ${packageName}: ${err}`);
+        } catch (err) {
+            logger.warn(`Failed to check package version for ${packageName}`, err);
             return false;
         }
     }
@@ -55,8 +56,8 @@ abstract class BasePackageManager implements IPackageManager {
                 success: true,
                 output,
             };
-        } catch (err: any) {
-            const errorMessage = err.message || String(err);
+        } catch (err) {
+            const errorMessage = getErrorMessage(err);
             logger.error(`Command execution error: ${errorMessage}`);
             return {
                 success: false,

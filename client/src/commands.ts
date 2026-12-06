@@ -15,29 +15,29 @@ import {
 } from "vscode";
 import { LanguageClient } from "vscode-languageclient/node";
 import { Constants } from "./constants";
-import { ICommand } from "./interfaces";
 import { GalaxyToolsExpandedDocumentContentProvider } from "./providers/contentProvider";
 import { AutoCloseTagResult, activateTagClosing } from "./tagClosing";
-import { changeUriScheme, cloneRange, getCommands } from "./utils";
+import { changeUriScheme, cloneRange, getCommands, getErrorMessage } from "./utils";
 import { DirectoryTreeItem } from "./views/common";
+import { ICommand } from "./interfaces";
 import { logger } from "./logger";
 
-export namespace Commands {
-    export const AUTO_CLOSE_TAGS: ICommand = getCommands("completion.autoCloseTags");
-    export const GENERATE_TESTS: ICommand = getCommands("generate.tests");
-    export const UPDATE_TESTS: ICommand = getCommands("update.tests");
-    export const GENERATE_COMMAND: ICommand = getCommands("generate.command");
-    export const SORT_SINGLE_PARAM_ATTRS: ICommand = getCommands("sort.singleParamAttributes");
-    export const SORT_DOCUMENT_PARAMS_ATTRS: ICommand = getCommands("sort.documentParamsAttributes");
-    export const DISCOVER_TESTS_IN_WORKSPACE: ICommand = getCommands("tests.discoverInWorkspace");
-    export const DISCOVER_TESTS_IN_DOCUMENT: ICommand = getCommands("tests.discoverInDocument");
-    export const PLANEMO_OPEN_SETTINGS: ICommand = getCommands("planemo.openSettings");
-    export const OPEN_TERMINAL_AT_DIRECTORY_ITEM: ICommand = getCommands("openTerminalAtDirectory");
-    export const GENERATE_EXPANDED_DOCUMENT: ICommand = getCommands("generate.expandedDocument");
-    export const PREVIEW_EXPANDED_DOCUMENT: ICommand = getCommands("preview.expandedDocument");
-    export const INSERT_PARAM_REFERENCE: ICommand = getCommands("insert.paramReference");
-    export const INSERT_PARAM_FILTER_REFERENCE: ICommand = getCommands("insert.paramFilterReference");
-}
+export const Commands = {
+    AUTO_CLOSE_TAGS: getCommands("completion.autoCloseTags"),
+    GENERATE_TESTS: getCommands("generate.tests"),
+    UPDATE_TESTS: getCommands("update.tests"),
+    GENERATE_COMMAND: getCommands("generate.command"),
+    SORT_SINGLE_PARAM_ATTRS: getCommands("sort.singleParamAttributes"),
+    SORT_DOCUMENT_PARAMS_ATTRS: getCommands("sort.documentParamsAttributes"),
+    DISCOVER_TESTS_IN_WORKSPACE: getCommands("tests.discoverInWorkspace"),
+    DISCOVER_TESTS_IN_DOCUMENT: getCommands("tests.discoverInDocument"),
+    PLANEMO_OPEN_SETTINGS: getCommands("planemo.openSettings"),
+    OPEN_TERMINAL_AT_DIRECTORY_ITEM: getCommands("openTerminalAtDirectory"),
+    GENERATE_EXPANDED_DOCUMENT: getCommands("generate.expandedDocument"),
+    PREVIEW_EXPANDED_DOCUMENT: getCommands("preview.expandedDocument"),
+    INSERT_PARAM_REFERENCE: getCommands("insert.paramReference"),
+    INSERT_PARAM_FILTER_REFERENCE: getCommands("insert.paramFilterReference"),
+} as const;
 
 interface GeneratedSnippetResult {
     snippet: string;
@@ -67,19 +67,26 @@ export interface GeneratedExpandedDocument {
 export function setupCommands(client: LanguageClient, context: ExtensionContext) {
     setupAutoCloseTags(client, context);
 
-    setupGenerateTestCases(client, context);
+    const editorCommands: [ICommand, EditorCommandHandler][] = [
+        [Commands.GENERATE_TESTS, requestInsertSnippet],
+        [Commands.GENERATE_COMMAND, requestInsertSnippet],
+        [Commands.UPDATE_TESTS, requestWorkspaceEdits],
+        [Commands.SORT_SINGLE_PARAM_ATTRS, requestSortSingleParamAttrs],
+        [Commands.SORT_DOCUMENT_PARAMS_ATTRS, requestSortDocumentParamsAttrs],
+        [Commands.INSERT_PARAM_REFERENCE, pickParamReferenceToInsert],
+        [Commands.INSERT_PARAM_FILTER_REFERENCE, pickParamReferenceToInsert],
+    ];
+    for (const [command, handler] of editorCommands) {
+        context.subscriptions.push(
+            commands.registerCommand(command.internal, () => runEditorCommand(handler, client, command.external)),
+        );
+    }
 
-    setupUpdateTestCases(client, context);
-
-    setupGenerateCommandSection(client, context);
-
-    setupSortSingleParamAttributes(client, context);
-
-    setupSortDocumentParams(client, context);
-
-    setupGenerateExpandedDocument(client, context);
-
-    setupInsertParamReference(client, context);
+    context.subscriptions.push(
+        commands.registerCommand(Commands.GENERATE_EXPANDED_DOCUMENT.internal, (uri: Uri) =>
+            requestExpandedDocument(uri, client),
+        ),
+    );
 
     context.subscriptions.push(
         commands.registerCommand(Commands.PREVIEW_EXPANDED_DOCUMENT.internal, previewExpandedDocument),
@@ -96,73 +103,24 @@ export function setupCommands(client: LanguageClient, context: ExtensionContext)
     notifyExtensionActive();
 }
 
-function setupGenerateExpandedDocument(client: LanguageClient, context: ExtensionContext) {
-    const generateExpandedDocument = async (uri: Uri) => {
-        return requestExpandedDocument(uri, client);
-    };
-    context.subscriptions.push(
-        commands.registerCommand(Commands.GENERATE_EXPANDED_DOCUMENT.internal, generateExpandedDocument),
-    );
-}
+/** Runs a language server command and applies its result to the active editor. */
+type EditorCommandHandler = (client: LanguageClient, command: string) => Promise<void>;
 
-function setupSortDocumentParams(client: LanguageClient, context: ExtensionContext) {
-    const sortDocumentParamsAttrs = async () => {
-        requestSortDocumentParamsAttrs(client, Commands.SORT_DOCUMENT_PARAMS_ATTRS.external);
-    };
-    context.subscriptions.push(
-        commands.registerCommand(Commands.SORT_DOCUMENT_PARAMS_ATTRS.internal, sortDocumentParamsAttrs),
-    );
-}
-
-function setupSortSingleParamAttributes(client: LanguageClient, context: ExtensionContext) {
-    const sortSingleParamAttrs = async () => {
-        requestSortSingleParamAttrs(client, Commands.SORT_SINGLE_PARAM_ATTRS.external);
-    };
-    context.subscriptions.push(
-        commands.registerCommand(Commands.SORT_SINGLE_PARAM_ATTRS.internal, sortSingleParamAttrs),
-    );
-}
-
-function setupGenerateCommandSection(client: LanguageClient, context: ExtensionContext) {
-    const generateCommand = async () => {
-        requestInsertSnippet(client, Commands.GENERATE_COMMAND.external);
-    };
-    context.subscriptions.push(commands.registerCommand(Commands.GENERATE_COMMAND.internal, generateCommand));
-}
-
-function setupGenerateTestCases(client: LanguageClient, context: ExtensionContext) {
-    const generateTest = async () => {
-        requestInsertSnippet(client, Commands.GENERATE_TESTS.external);
-    };
-    context.subscriptions.push(commands.registerCommand(Commands.GENERATE_TESTS.internal, generateTest));
-}
-
-function setupUpdateTestCases(client: LanguageClient, context: ExtensionContext) {
-    const updateTests = async () => {
-        requestWorkspaceEdits(client, Commands.UPDATE_TESTS.external);
-    };
-    context.subscriptions.push(commands.registerCommand(Commands.UPDATE_TESTS.internal, updateTests));
-}
-
-function setupInsertParamReference(client: LanguageClient, context: ExtensionContext) {
-    context.subscriptions.push(
-        commands.registerCommand(Commands.INSERT_PARAM_REFERENCE.internal, () => {
-            pickParamReferenceToInsert(client, Commands.INSERT_PARAM_REFERENCE.external);
-        }),
-    );
-    context.subscriptions.push(
-        commands.registerCommand(Commands.INSERT_PARAM_FILTER_REFERENCE.internal, () => {
-            pickParamReferenceToInsert(client, Commands.INSERT_PARAM_FILTER_REFERENCE.external);
-        }),
-    );
+async function runEditorCommand(handler: EditorCommandHandler, client: LanguageClient, command: string) {
+    try {
+        await handler(client, command);
+    } catch (err) {
+        logger.error(`Command ${command} failed`, err);
+        window.showErrorMessage(getErrorMessage(err));
+    }
 }
 
 function setupAutoCloseTags(client: LanguageClient, context: ExtensionContext) {
-    const tagProvider = async (document: TextDocument, position: Position) => {
-        let param = client.code2ProtocolConverter.asTextDocumentPositionParams(document, position);
-        let text = (await commands.executeCommand(Commands.AUTO_CLOSE_TAGS.external, param)) as AutoCloseTagResult;
-        return text;
-    };
+    const tagProvider = (document: TextDocument, position: Position) =>
+        commands.executeCommand<AutoCloseTagResult>(
+            Commands.AUTO_CLOSE_TAGS.external,
+            client.code2ProtocolConverter.asTextDocumentPositionParams(document, position),
+        );
     context.subscriptions.push(activateTagClosing(tagProvider));
 }
 
@@ -177,17 +135,12 @@ async function requestSortSingleParamAttrs(client: LanguageClient, command: stri
 
     const position = activeEditor.selection.active;
     const param = client.code2ProtocolConverter.asTextDocumentPositionParams(document, position);
-    const response = (await commands.executeCommand(command, param)) as ReplaceTextRangeResult;
+    const response = await commands.executeCommand<ReplaceTextRangeResult>(command, param);
     if (!response) return;
 
-    try {
-        const range = cloneRange(response.replace_range);
-        activeEditor.edit((builder) => {
-            builder.replace(range, response.text);
-        });
-    } catch (err: any) {
-        window.showErrorMessage(err);
-    }
+    await activeEditor.edit((builder) => {
+        builder.replace(cloneRange(response.replace_range), response.text);
+    });
 }
 
 async function requestSortDocumentParamsAttrs(client: LanguageClient, command: string) {
@@ -200,22 +153,11 @@ async function requestSortDocumentParamsAttrs(client: LanguageClient, command: s
     const document = activeEditor.document;
 
     const param = client.code2ProtocolConverter.asTextDocumentIdentifier(document);
-    const response = (await commands.executeCommand(command, param)) as Array<ReplaceTextRangeResult>;
+    const response = await commands.executeCommand<Array<ReplaceTextRangeResult>>(command, param);
     if (!response) return;
 
-    try {
-        activeEditor.edit((builder) => {
-            for (let index = 0; index < response.length; index++) {
-                const element = response[index];
-                const range = cloneRange(element.replace_range);
-                builder.replace(range, element.text);
-            }
-        });
-        logger.info(`Applied ${response.length} text replacements`);
-    } catch (err: any) {
-        logger.error(`Failed to apply text replacements: ${err}`);
-        window.showErrorMessage(err);
-    }
+    await applyReplacements(activeEditor, response);
+    logger.info(`Applied ${response.length} text replacements`);
 }
 
 async function requestInsertSnippet(client: LanguageClient, command: string) {
@@ -235,31 +177,23 @@ async function requestInsertSnippet(client: LanguageClient, command: string) {
     logger.debug(`Requesting snippet for command: ${command}`);
 
     const param = client.code2ProtocolConverter.asTextDocumentIdentifier(document);
-    const response = (await commands.executeCommand(command, param)) as GeneratedSnippetResult;
-    if (!response || !response.snippet || response.error_message) {
-        if (response.error_message) {
-            logger.error(`Snippet generation failed: ${response.error_message}`);
-            window.showErrorMessage(response.error_message);
-        } else {
-            logger.warn("Snippet generation returned empty result");
-        }
+    const response = await commands.executeCommand<GeneratedSnippetResult>(command, param);
+    if (response?.error_message) {
+        logger.error(`Snippet generation failed: ${response.error_message}`);
+        window.showErrorMessage(response.error_message);
+        return;
+    }
+    if (!response?.snippet) {
+        logger.warn("Snippet generation returned empty result");
         return;
     }
 
-    try {
-        const snippet = new SnippetString(response.snippet);
-        if (response.replace_range) {
-            const range = cloneRange(response.replace_range);
-            activeEditor.insertSnippet(snippet, range);
-        } else {
-            const position = new Position(response.position.line, response.position.character);
-            activeEditor.insertSnippet(snippet, position);
-        }
-        logger.info(`Successfully inserted snippet for ${command}`);
-    } catch (err: any) {
-        logger.error(`Failed to insert snippet: ${err}`);
-        window.showErrorMessage(err);
-    }
+    const snippet = new SnippetString(response.snippet);
+    const location = response.replace_range
+        ? cloneRange(response.replace_range)
+        : new Position(response.position.line, response.position.character);
+    await activeEditor.insertSnippet(snippet, location);
+    logger.info(`Successfully inserted snippet for ${command}`);
 }
 
 async function requestWorkspaceEdits(client: LanguageClient, command: string) {
@@ -275,27 +209,24 @@ async function requestWorkspaceEdits(client: LanguageClient, command: string) {
     }
     const document = activeEditor.document;
     const param = client.code2ProtocolConverter.asTextDocumentIdentifier(document);
-    const response = (await commands.executeCommand(command, param)) as WorkspaceEditResult;
-
-    if (!response || response.error_message) {
-        if (response.error_message) {
-            window.showErrorMessage(response.error_message);
-        }
+    const response = await commands.executeCommand<WorkspaceEditResult>(command, param);
+    if (response?.error_message) {
+        window.showErrorMessage(response.error_message);
         return;
     }
-    try {
-        await activeEditor.edit((builder) => {
-            for (let index = 0; index < response.edits.length; index++) {
-                const element = response.edits[index];
-                const range = cloneRange(element.replace_range);
-                builder.replace(range, element.text);
-            }
-        });
-        // Format the document after the edits
-        await commands.executeCommand("editor.action.formatDocument");
-    } catch (err: any) {
-        window.showErrorMessage(err);
-    }
+    if (!response) return;
+
+    await applyReplacements(activeEditor, response.edits);
+    // Format the document after the edits
+    await commands.executeCommand("editor.action.formatDocument");
+}
+
+async function applyReplacements(editor: TextEditor, replacements: ReplaceTextRangeResult[]) {
+    await editor.edit((builder) => {
+        for (const replacement of replacements) {
+            builder.replace(cloneRange(replacement.replace_range), replacement.text);
+        }
+    });
 }
 
 async function pickParamReferenceToInsert(
@@ -310,23 +241,17 @@ async function pickParamReferenceToInsert(
 
     const param = client.code2ProtocolConverter.asTextDocumentIdentifier(document);
     const response = await commands.executeCommand<ParamReferencesResult>(command, param);
-    if (!response || !response.references || response.references.length === 0) {
-        return;
-    }
+    if (!response?.references?.length) return;
 
-    try {
-        const selected = await window.showQuickPick(response.references, { title: pickerTitle });
-        if (!selected) return;
+    const selected = await window.showQuickPick(response.references, { title: pickerTitle });
+    if (!selected) return;
 
-        activeEditor.edit((editBuilder) => {
-            editBuilder.insert(activeEditor.selection.active, selected);
-        });
-    } catch (err: any) {
-        window.showErrorMessage(err);
-    }
+    await activeEditor.edit((editBuilder) => {
+        editBuilder.insert(activeEditor.selection.active, selected);
+    });
 }
 
-async function ensureDocumentIsSaved(editor: TextEditor): Promise<Boolean> {
+async function ensureDocumentIsSaved(editor: TextEditor): Promise<boolean> {
     if (editor.document.isDirty) {
         await editor.document.save();
     }
@@ -354,14 +279,12 @@ async function requestExpandedDocument(
 ): Promise<GeneratedExpandedDocument | undefined> {
     const document = await workspace.openTextDocument(uri);
     const param = client.code2ProtocolConverter.asTextDocumentIdentifier(document);
-    const response = (await commands.executeCommand(
+    const response = await commands.executeCommand<GeneratedExpandedDocument>(
         Commands.GENERATE_EXPANDED_DOCUMENT.external,
         param,
-    )) as GeneratedExpandedDocument;
-    if (!response || response.error_message) {
-        if (response.error_message) {
-            window.showErrorMessage(response.error_message);
-        }
+    );
+    if (response?.error_message) {
+        window.showErrorMessage(response.error_message);
         return undefined;
     }
     return response;
@@ -369,8 +292,7 @@ async function requestExpandedDocument(
 
 function convertToExpandedDocumentUri(fileUri: Uri) {
     const uri = changeUriScheme(fileUri, Constants.EXPAND_DOCUMENT_SCHEMA);
-    const finalUri = Uri.parse(`${uri}${Constants.EXPAND_DOCUMENT_URI_SUFFIX}`);
-    return finalUri;
+    return Uri.parse(`${uri.toString()}${Constants.EXPAND_DOCUMENT_URI_SUFFIX}`);
 }
 
 async function previewExpandedDocument() {

@@ -16,7 +16,7 @@ export async function getPlanemoVersion(binaryPath: string): Promise<string> {
         const version = extractPlanemoVersion(commandResult);
         return version && valid(version) ? version : UNKNOWN_PLANEMO_VERSION;
     } catch (error) {
-        logger.warn(`Failed to get Planemo version from ${binaryPath}: ${error}`);
+        logger.warn(`Failed to get Planemo version from ${binaryPath}`, error);
         return UNKNOWN_PLANEMO_VERSION;
     }
 }

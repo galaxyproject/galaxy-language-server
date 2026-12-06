@@ -22,7 +22,7 @@ suite("Validation Tests", () => {
 
     test("Valid macro file returns empty diagnostics", async () => {
         const { document } = await openFixtureAndWaitForDiagnosticsToSettle("macros_01.xml");
-        await assertDiagnostics(document.uri, []);
+        assertDiagnostics(document.uri, []);
     });
 
     test("Invalid tool should return diagnostics for required attributes 'id' and 'name'", async () => {
@@ -35,7 +35,7 @@ suite("Validation Tests", () => {
 
     test("Invalid tool document with syntax error should return diagnostic", async () => {
         const { document } = await openFixtureAndWaitForDiagnostics("test_syntax_error_01.xml");
-        await assertDiagnostics(document.uri, [
+        assertDiagnostics(document.uri, [
             {
                 message: "Couldn't find end of Start Tag tool line 1, line 2, column 1",
                 range: new vscode.Range(new vscode.Position(1, 0), new vscode.Position(1, 1)),
@@ -46,7 +46,7 @@ suite("Validation Tests", () => {
 
     test("Invalid macro document with syntax error should return diagnostic", async () => {
         const { document } = await openFixtureAndWaitForDiagnostics("test_syntax_error_macro_01.xml");
-        await assertDiagnostics(document.uri, [
+        assertDiagnostics(document.uri, [
             {
                 message: "Premature end of data in tag macros line 1, line 2, column 1",
                 range: new vscode.Range(new vscode.Position(1, 0), new vscode.Position(1, 1)),
@@ -57,12 +57,12 @@ suite("Validation Tests", () => {
 
     test("Lint Valid tool returns no errors or warnings", async () => {
         const { document } = await openFixtureAndWaitForDiagnosticsToSettle("validation/tool_02.xml", 1500);
-        await assertDiagnostics(document.uri, []);
+        assertDiagnostics(document.uri, []);
     });
 
     test("Linting valid tool with warnings should return warning diagnostics", async () => {
         const { document } = await openFixtureAndWaitForDiagnostics("validation/tool_01.xml");
-        await assertDiagnostics(document.uri, [
+        assertDiagnostics(document.uri, [
             {
                 message: "Best practice violation [macros] elements should come before [command]",
                 range: new vscode.Range(new vscode.Position(5, 5), new vscode.Position(5, 11)),
