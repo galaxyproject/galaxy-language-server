@@ -58,13 +58,7 @@ export function activateTagClosing(
                         return;
                     }
                     const text = result.snippet;
-                    let replaceLocation: Position | Range;
-                    const range: Range = result.range;
-                    if (range != null) {
-                        replaceLocation = cloneRange(range);
-                    } else {
-                        replaceLocation = position;
-                    }
+                    const replaceLocation = result.range != null ? cloneRange(result.range) : position;
                     if (text) {
                         const activeEditor = window.activeTextEditor;
                         if (activeEditor) {

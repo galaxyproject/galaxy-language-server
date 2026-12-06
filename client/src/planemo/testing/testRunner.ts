@@ -111,7 +111,7 @@ export class PlanemoTestRunner implements ITestRunner {
             runInstance.appendOutput(`Completed ${OutputHighlight.green(targetNode.id)} tool testing${CRLF}${CRLF}`);
             runInstance.appendOutput(`See full test report: ${OutputHighlight.yellow(htmlReportFile)}${CRLF}`);
         } catch (err) {
-            logger.error(`Test execution failed for ${executionId}: ${getErrorMessage(err)}`);
+            logger.error(`Test execution failed for ${executionId}`, err);
             resolvedNodes.forEach((node) =>
                 runInstance.errored(
                     node,
@@ -207,7 +207,7 @@ export class PlanemoTestRunner implements ITestRunner {
                 execution.cancel();
                 logger.debug(`Cancelled test execution for ${test}`);
             } catch (error) {
-                logger.error(`Failed to cancel test execution for ${test}: ${getErrorMessage(error)}`);
+                logger.error(`Failed to cancel test execution for ${test}`, error);
                 runInstance.appendOutput(
                     `${CRLF}Cancelling execution of ${OutputHighlight.green(test)} tests failed: ${getErrorMessage(error)}${CRLF}`,
                 );

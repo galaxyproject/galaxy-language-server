@@ -72,7 +72,7 @@ export class PythonFinder implements IPythonFinder {
                 };
             }
         } catch (err) {
-            logger.warn(`Python validation failed for ${pythonPath}: ${getErrorMessage(err)}`);
+            logger.warn(`Python validation failed for ${pythonPath}`, err);
             return {
                 success: false,
                 error: getErrorMessage(err) || ERROR_MESSAGES.VERSION_CHECK_FAILED,
@@ -94,7 +94,7 @@ export class PythonFinder implements IPythonFinder {
 
             return numbers.map((v) => Number.parseInt(v, 10));
         } catch (err) {
-            logger.warn(`Failed to get Python version from ${pythonPath}: ${getErrorMessage(err)}`);
+            logger.warn(`Failed to get Python version from ${pythonPath}`, err);
             return undefined;
         }
     }

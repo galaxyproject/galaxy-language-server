@@ -41,7 +41,7 @@ export class PythonEnvironment implements IPythonEnvironment {
                 logger.info("Virtual environment created successfully with uv");
                 return path;
             } catch (err) {
-                logger.warn(`Failed to create venv with uv, falling back to python -m venv: ${getErrorMessage(err)}`);
+                logger.warn("Failed to create venv with uv, falling back to python -m venv", err);
             }
         }
 
@@ -62,9 +62,7 @@ export class PythonEnvironment implements IPythonEnvironment {
             const createVirtualEnvWithoutPipCmd = `"${basePython}" -m venv ${name} --without-pip`;
             await this.execAsync(createVirtualEnvWithoutPipCmd, { cwd });
         } catch (fallbackErr) {
-            logger.error(
-                `Failed to create virtual environment (--without-pip also failed): ${getErrorMessage(fallbackErr)}`,
-            );
+            logger.error("Failed to create virtual environment (--without-pip also failed)", fallbackErr);
             throw new Error(`${ERROR_MESSAGES.ENVIRONMENT_CREATION_FAILED}: ${venvError}`);
         }
 

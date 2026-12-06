@@ -6,7 +6,7 @@ import { LanguageClient } from "vscode-languageclient/node";
 import { Settings } from "../../configuration/workspaceConfiguration";
 import { ITestsProvider, testDataMap, testSuiteByUriPath, ToolTestCase, ToolTestSuite } from "../../testing/common";
 import { LanguageServerTestProvider } from "../../testing/testsProvider";
-import { getErrorMessage, isGalaxyToolDocument } from "../../utils";
+import { isGalaxyToolDocument } from "../../utils";
 import { IConfigurationFactory } from "../configuration";
 import { PlanemoTestRunner } from "./testRunner";
 import { logger } from "../../logger";
@@ -153,7 +153,7 @@ async function getIndividualTestRunSupport(configFactory: IConfigurationFactory)
         const planemoConfig = configFactory.getConfiguration().planemo();
         return await planemoConfig.testing().supportsIndividualTestRun(planemoConfig.binaryPath());
     } catch (error) {
-        logger.warn(`Could not determine Planemo single-test support: ${getErrorMessage(error)}`);
+        logger.warn("Could not determine Planemo single-test support", error);
         return false;
     }
 }

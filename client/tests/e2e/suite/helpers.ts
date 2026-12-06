@@ -164,25 +164,6 @@ export async function openTempCopyOfFixtureInEditor(filePath: string): Promise<D
 }
 
 /**
- * Waits until the document text satisfies the predicate and returns that text.
- * Fails with the last text seen if the timeout elapses first.
- */
-export async function waitForDocumentText(
-    document: vscode.TextDocument,
-    predicate: (text: string) => boolean,
-    timeoutInMilliseconds: number = 5000,
-): Promise<string> {
-    const deadline = Date.now() + timeoutInMilliseconds;
-    while (!predicate(document.getText())) {
-        if (Date.now() > deadline) {
-            assert.fail(`Timed out waiting for the expected document text. Last text:\n${document.getText()}`);
-        }
-        await sleep(100);
-    }
-    return document.getText();
-}
-
-/**
  * Deletes all temp files registered by openTempDocumentInEditor().
  * Call this in teardown via teardownTest().
  */

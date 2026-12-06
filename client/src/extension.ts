@@ -36,7 +36,7 @@ export async function activate(context: ExtensionContext) {
 
             client = startLanguageServer(python, ["-m", Constants.GALAXY_LS], context.extensionPath);
         } catch (err) {
-            logger.error(`Extension activation failed: ${getErrorMessage(err)}`);
+            logger.error("Extension activation failed", err);
             window.showErrorMessage(getErrorMessage(err));
         }
     }
@@ -54,7 +54,7 @@ export async function activate(context: ExtensionContext) {
     try {
         await client.start();
     } catch (err) {
-        logger.error(`The language server could not be started: ${getErrorMessage(err)}`);
+        logger.error("The language server could not be started", err);
         return;
     }
     logger.info("Language server is ready");

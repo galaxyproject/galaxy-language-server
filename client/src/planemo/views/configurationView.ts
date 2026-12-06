@@ -14,7 +14,7 @@ import {
     Uri,
     window,
 } from "vscode";
-import { getErrorMessage, readFile } from "../../utils";
+import { readFile } from "../../utils";
 import { IConfigurationFactory, IPlanemoConfiguration } from "../configuration";
 import { DirectoryTreeItem } from "../../views/common";
 import { logger } from "../../logger";
@@ -137,7 +137,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
             const version = await getPlanemoVersion(planemoConfig.binaryPath());
             return isKnownPlanemoVersion(version) ? version : UNKNOWN;
         } catch (error) {
-            logger.warn(`Failed to get Planemo version: ${getErrorMessage(error)}`);
+            logger.warn("Failed to get Planemo version", error);
             return UNKNOWN;
         }
     }
@@ -189,7 +189,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
             }
             return version ?? UNKNOWN;
         } catch (error) {
-            logger.warn(`Failed to get Galaxy version: ${getErrorMessage(error)}`);
+            logger.warn("Failed to get Galaxy version", error);
             return UNKNOWN;
         }
     }

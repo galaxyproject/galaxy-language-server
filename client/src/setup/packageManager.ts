@@ -27,7 +27,7 @@ abstract class BasePackageManager implements IPackageManager {
             );
             return gte(installedVersion, requiredVersion);
         } catch (err) {
-            logger.warn(`Failed to check package version for ${packageName}: ${getErrorMessage(err)}`);
+            logger.warn(`Failed to check package version for ${packageName}`, err);
             return false;
         }
     }
