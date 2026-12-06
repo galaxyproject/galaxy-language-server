@@ -234,7 +234,7 @@ export function getDocUri(filePath: string): vscode.Uri {
     return vscode.Uri.file(getDocPath(filePath));
 }
 
-export async function assertDiagnostics(docUri: vscode.Uri, expectedDiagnostics: vscode.Diagnostic[]): Promise<void> {
+export function assertDiagnostics(docUri: vscode.Uri, expectedDiagnostics: vscode.Diagnostic[]): void {
     const actualDiagnostics = vscode.languages.getDiagnostics(docUri);
 
     assert.equal(actualDiagnostics.length, expectedDiagnostics.length);
@@ -264,7 +264,7 @@ export async function assertDiagnostics(docUri: vscode.Uri, expectedDiagnostics:
  * Asserts that the given document has no diagnostics i.e. is valid.
  * @param docUri document URI
  */
-export async function assertValid(docUri: vscode.Uri): Promise<void> {
+export function assertValid(docUri: vscode.Uri): void {
     const actualDiagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(actualDiagnostics.length, 0);
 }

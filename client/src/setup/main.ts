@@ -129,7 +129,7 @@ export async function installLanguageServer(context: ExtensionContext): Promise<
 
                 return venvPython;
             } catch (err) {
-                logger.error(`Language server installation error: ${err}`);
+                logger.error(`Language server installation error: ${getErrorMessage(err)}`);
                 await showErrorWithOutput(getErrorMessage(err));
                 throw err;
             }

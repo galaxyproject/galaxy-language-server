@@ -47,8 +47,8 @@ class CommandProcessExecution implements IProcessExecution {
         return new Promise<{ exitCode: number; output: string }>((resolve, reject) => {
             const stdoutBuffer: Buffer[] = [];
             const stderrBuffer: Buffer[] = [];
-            this.commandProcess.stdout!.on("data", (chunk) => stdoutBuffer.push(chunk));
-            this.commandProcess.stderr!.on("data", (chunk) => stderrBuffer.push(chunk));
+            this.commandProcess.stdout!.on("data", (chunk: Buffer) => stdoutBuffer.push(chunk));
+            this.commandProcess.stderr!.on("data", (chunk: Buffer) => stderrBuffer.push(chunk));
 
             this.commandProcess.once("close", (exitCode) => {
                 if (exitCode === null) {

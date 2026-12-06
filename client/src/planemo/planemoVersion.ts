@@ -1,6 +1,6 @@
 import { gte, valid } from "semver";
 import { logger } from "../logger";
-import { execAsync } from "../utils";
+import { execAsync, getErrorMessage } from "../utils";
 
 export const UNKNOWN_PLANEMO_VERSION = "0.0.0";
 
@@ -16,7 +16,7 @@ export async function getPlanemoVersion(binaryPath: string): Promise<string> {
         const version = extractPlanemoVersion(commandResult);
         return version && valid(version) ? version : UNKNOWN_PLANEMO_VERSION;
     } catch (error) {
-        logger.warn(`Failed to get Planemo version from ${binaryPath}: ${error}`);
+        logger.warn(`Failed to get Planemo version from ${binaryPath}: ${getErrorMessage(error)}`);
         return UNKNOWN_PLANEMO_VERSION;
     }
 }

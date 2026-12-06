@@ -14,7 +14,7 @@ import {
     Uri,
     window,
 } from "vscode";
-import { readFile } from "../../utils";
+import { getErrorMessage, readFile } from "../../utils";
 import { IConfigurationFactory, IPlanemoConfiguration } from "../configuration";
 import { DirectoryTreeItem } from "../../views/common";
 import { logger } from "../../logger";
@@ -87,7 +87,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
                 getItemChildren: async (planemoConfig) => {
                     const versionItem = await this.getPlanemoVersionItem(planemoConfig);
                     const pathItem = await this.getPlanemoPathItem(planemoConfig);
-                    const galaxyItem = await this.getPlanemoGalaxyItem();
+                    const galaxyItem = this.getPlanemoGalaxyItem();
 
                     return [versionItem, pathItem, galaxyItem];
                 },
@@ -137,12 +137,12 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
             const version = await getPlanemoVersion(planemoConfig.binaryPath());
             return isKnownPlanemoVersion(version) ? version : UNKNOWN;
         } catch (error) {
-            logger.warn(`Failed to get Planemo version: ${error}`);
+            logger.warn(`Failed to get Planemo version: ${getErrorMessage(error)}`);
             return UNKNOWN;
         }
     }
 
-    private async getPlanemoGalaxyItem(): Promise<PlanemoConfigTreeItem> {
+    private getPlanemoGalaxyItem(): PlanemoConfigTreeItem {
         const item: PlanemoConfigTreeItem = {
             label: GALAXY_LABEL,
             description: "instance used by Planemo",
@@ -189,7 +189,7 @@ export class PlanemoConfigTreeDataProvider implements TreeDataProvider<TreeItem>
             }
             return version ?? UNKNOWN;
         } catch (error) {
-            logger.warn(`Failed to get Galaxy version: ${error}`);
+            logger.warn(`Failed to get Galaxy version: ${getErrorMessage(error)}`);
             return UNKNOWN;
         }
     }

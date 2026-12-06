@@ -48,12 +48,11 @@ interface ITestCaseJobInfo {
 
 export async function parseTestStates(suite: TestItem, options: TestRun, outputJsonFile: string): Promise<void> {
     const content = await readFile(outputJsonFile);
-    const parseResult = await JSON.parse(content);
-    if (!parseResult) {
+    const testSuiteResults = JSON.parse(content) as ITestSuiteResult | null;
+    if (!testSuiteResults) {
         options.errored(suite, new TestMessage(`Cannot read planemo test output from ${outputJsonFile}`));
         return;
     }
-    const testSuiteResults: ITestSuiteResult = parseResult;
     testSuiteResults.tests.forEach((testCaseResult) => {
         const testCase = getTestCase(testCaseResult, suite);
         adaptTestResult(testCaseResult, testCase, options);
