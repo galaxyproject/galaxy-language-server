@@ -1,4 +1,4 @@
-pygls==2.0.1
+pygls==3.0.0
 lxml==6.2.1
 anytree==2.13.0
 galaxy-tool-util==26.1.2
