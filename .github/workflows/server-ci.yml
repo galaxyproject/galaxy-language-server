@@ -34,3 +34,22 @@ jobs:
         run: uv run mypy .
       - name: Test with pytest
         run: uv run pytest .
+
+  package:
+    # Builds the package the same way the release workflow does, so packaging
+    # problems show up here instead of during a release.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Check package metadata
+        run: uvx twine check dist/*
