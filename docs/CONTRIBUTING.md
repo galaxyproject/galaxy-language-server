@@ -113,25 +113,16 @@ If you are using `Windows` we recommend installing and using [WSL](https://docs.
    ```sh
    git clone https://github.com/<your_github_name>/galaxy-tools-extension.git
    ```
-3. Create a virtual environment using uv and install the dependencies:
+3. Install the dependencies:
 
    ```sh
-   # Create and activate a Python virtual environment
-   uv venv --python 3.11
-
-   # Activate the virtual environment:
-   # On Linux/macOS:
-   source .venv/bin/activate
-   # On Windows:
-   # .venv\Scripts\activate
-
    # For the language server:
-   # Make sure you are in the server directory:
+   # Go to the server directory:
    cd galaxy-language-server/server/
 
-   # And install Python dependencies:
-   uv pip install -r requirements-dev.txt
-
+   # Create a virtual environment in server/.venv with the locked
+   # dependencies, including the development tools:
+   uv sync
 
    # For the client extension:
    # Make sure you are in the client directory:
@@ -146,12 +137,12 @@ If you are using `Windows` we recommend installing and using [WSL](https://docs.
 
    ```sh
    # For the language server:
-   # Go back to the repo root:
-   cd ..
+   # Go back to the server directory:
+   cd ../server/
    # And run the tests:
-   pytest
+   uv run pytest
    # Additionally you can check the coverage:
-   pytest --cov=server
+   uv run pytest --cov=galaxyls
    ```
 
 5. Create a branch for local development:
@@ -167,8 +158,10 @@ If you are using `Windows` we recommend installing and using [WSL](https://docs.
 6. When you're done making changes, check that your changes pass `style linter` and the `tests`.
 
    ```sh
-   ruff check
-   pytest
+   # In the server directory:
+   uv run ruff check
+   uv run mypy .
+   uv run pytest
    ```
 
 7. Commit your changes and push your branch to GitHub:
@@ -209,4 +202,4 @@ Just have a little patience, if everything is in order your pull request will be
 
 Currently the style guide is only defined for the [Language Server](../server) which is written in `Python`.
 
-Basically you can rely on [ruff](https://docs.astral.sh/ruff/) to manage all the styling for you. If you installed the [development requirements](../requirements-dev.txt) you already have them installed :)
+Basically you can rely on [ruff](https://docs.astral.sh/ruff/) to manage all the styling for you. `uv sync` installs it with the other development tools :)

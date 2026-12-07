@@ -1,3 +1,60 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "galaxy-language-server"
+dynamic = ["version", "readme"]
+description = "A language server for Galaxy (https://galaxyproject.org) tool wrappers"
+authors = [{ name = "David López", email = "davelopez7391@gmail.com" }]
+license = "Apache-2.0"
+keywords = ["galaxy", "python", "language server"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+# Exact pins: the VS Code extension installs the server in its own environment
+# and should get the versions it was tested with.
+dependencies = [
+    "pygls==3.0.0",
+    "lxml==6.2.1",
+    "anytree==2.13.0",
+    "galaxy-tool-util==26.1.2",
+    "galaxy-tool-util-models==26.1.2",
+    "edam-ontology==1.25.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/galaxyproject/galaxy-language-server/tree/main/server"
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.6",
+    "lxml-stubs==0.5.1",
+    "mypy==2.4.1",
+    "pytest-cov==7.1.0",
+    "pytest-mock==3.17.0",
+    "pytest==9.2.0",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "galaxyls.version.GLS_VERSION" }
+readme = { file = ["README.md", "CHANGELOG.md"], content-type = "text/markdown" }
+
+[tool.setuptools.packages.find]
+include = ["galaxyls*"]
+exclude = ["*.tests*"]
+
+
 # -----------------------------------------------------------------------------
 # MyPy configuration
 # -----------------------------------------------------------------------------
