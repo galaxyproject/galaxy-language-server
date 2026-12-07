@@ -9,4 +9,4 @@ pytest-cov==7.1.0
 pytest-mock==3.17.0
 pytest==9.2.0
 setuptools==84.2.1
-types-setuptools==84.2.0.20261122
+types-setuptools==84.2.0.20261204
