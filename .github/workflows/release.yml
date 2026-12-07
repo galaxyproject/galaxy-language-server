@@ -65,20 +65,8 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Set up Python
-        run: uv python install ${{ env.PYTHON_VERSION }}
-        working-directory: server
-
-      - name: Create virtual environment
-        run: uv venv --python ${{ env.PYTHON_VERSION }}
-        working-directory: server
-
-      - name: Install Python packaging tools
-        run: uv pip install build twine
-        working-directory: server
-
       - name: Package Python Server
-        run: uv run python -m build --sdist --wheel
+        run: uv build
         working-directory: server
 
       # --- Create GitHub Release ---
@@ -114,7 +102,7 @@ jobs:
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
-        run: uv run twine upload --skip-existing dist/*
+        run: uvx twine upload --skip-existing dist/*
         working-directory: server
 
       # --- Publish VS Code Extension ---

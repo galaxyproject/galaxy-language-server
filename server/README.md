@@ -45,8 +45,8 @@ git clone https://github.com/galaxyproject/galaxy-language-server.git
 # Go to the server directory
 cd galaxy-language-server/server
 
-# Install the dependencies
-python -m pip install -r ./requirements.txt
+# Install the server and its dependencies
+python -m pip install .
 ```
 
 ## Run the server
