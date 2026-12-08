@@ -48,6 +48,7 @@ from pygls.workspace import TextDocument
 
 from galaxyls.config import CompletionMode, GalaxyToolsConfiguration
 from galaxyls.constants import Commands
+from galaxyls.services.background import LatestOnlyWorker
 from galaxyls.services.language import GalaxyToolLanguageService
 from galaxyls.services.validation import DocumentValidator
 from galaxyls.services.xml.document import XmlDocument
@@ -74,6 +75,7 @@ class GalaxyToolsLanguageServer(LanguageServer):
         super().__init__(name=GLS_NAME, version=GLS_VERSION)
         self.service = GalaxyToolLanguageService()
         self.configuration: GalaxyToolsConfiguration = GalaxyToolsConfiguration()
+        self.validation_worker = LatestOnlyWorker(name="galaxyls-validation")
 
 
 language_server = GalaxyToolsLanguageServer()
@@ -150,18 +152,19 @@ async def did_open(server: GalaxyToolsLanguageServer, params: DidOpenTextDocumen
     """Occurs when a new xml document is open."""
     document = server.workspace.get_text_document(params.text_document.uri)
     if not DocumentValidator.is_empty_document(document):
-        _validate(server, params)
+        await _validate(server, params.text_document.uri)
 
 
 @language_server.feature(TEXT_DOCUMENT_DID_SAVE)
-def did_save(server: GalaxyToolsLanguageServer, params: DidSaveTextDocumentParams) -> None:
+async def did_save(server: GalaxyToolsLanguageServer, params: DidSaveTextDocumentParams) -> None:
     """Occurs when the xml document is saved to disk."""
-    _validate(server, params)
+    await _validate(server, params.text_document.uri)
 
 
 @language_server.feature(TEXT_DOCUMENT_DID_CLOSE)
 def did_close(server: GalaxyToolsLanguageServer, params: DidCloseTextDocumentParams) -> None:
     """Occurs when the xml document is closed."""
+    server.validation_worker.cancel(params.text_document.uri)
     server.text_document_publish_diagnostics(PublishDiagnosticsParams(uri=params.text_document.uri, diagnostics=[]))
 
 
@@ -331,17 +334,31 @@ async def cmd_insert_param_filter_reference(
     return None
 
 
-def _validate(server: GalaxyToolsLanguageServer, params) -> None:
-    """Validates the Galaxy tool and reports any problem found."""
-    diagnostics: list[Diagnostic] = []
-    document = _get_valid_document(server, params.text_document.uri)
-    if document:
-        xml_document = _get_xml_document(document)
-        try:
-            diagnostics = server.service.get_diagnostics(xml_document)
-        except Exception as e:
-            server.window_log_message(LogMessageParams(type=MessageType.Error, message=f"Error validating document: {e}"))
-    server.text_document_publish_diagnostics(PublishDiagnosticsParams(uri=params.text_document.uri, diagnostics=diagnostics))
+async def _validate(server: GalaxyToolsLanguageServer, uri: str) -> None:
+    """Validates the Galaxy tool and reports any problem found.
+
+    Validation can take seconds (Galaxy's linter), so it runs in the background and other
+    requests are answered meanwhile. If the document is validated again or closed before
+    this validation finishes, its result is dropped."""
+    document = _get_valid_document(server, uri)
+    if document is None:
+        server.validation_worker.cancel(uri)
+        server.text_document_publish_diagnostics(PublishDiagnosticsParams(uri=uri, diagnostics=[]))
+        return
+    # The workspace document changes with every edit, so the background job gets its own copy.
+    snapshot = TextDocument(uri, source=document.source, version=document.version, position_codec=document.position_codec)
+    try:
+        diagnostics = await server.validation_worker.run(uri, lambda: _get_diagnostics(server, snapshot))
+    except Exception as e:
+        server.window_log_message(LogMessageParams(type=MessageType.Error, message=f"Error validating document: {e}"))
+        diagnostics = []
+    if diagnostics is not None:
+        server.text_document_publish_diagnostics(PublishDiagnosticsParams(uri=uri, diagnostics=diagnostics))
+
+
+def _get_diagnostics(server: GalaxyToolsLanguageServer, document: TextDocument) -> list[Diagnostic]:
+    """Runs in the background: must not use the workspace or send messages to the client."""
+    return server.service.get_diagnostics(_get_xml_document(document))
 
 
 def _get_valid_document(server: GalaxyToolsLanguageServer, uri: str) -> TextDocument | None:
