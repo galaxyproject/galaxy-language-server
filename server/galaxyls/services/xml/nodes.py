@@ -53,15 +53,18 @@ class XmlSyntaxNode(ABC):
         Args:
             maxlevel (int, optional): The number of levels to visit. 1 is only this node.
         """
-        yield self
-        if maxlevel is None or maxlevel > 1:
-            next_maxlevel = maxlevel - 1 if maxlevel is not None else None
-            for child in self.children:
-                yield from child.iter_tree(next_maxlevel)
+        pending: list[tuple[XmlSyntaxNode, int]] = [(self, 1)]
+        while pending:
+            node, level = pending.pop()
+            yield node
+            if maxlevel is None or level < maxlevel:
+                pending.extend((child, level + 1) for child in reversed(node.children))
 
-    def find_first(self, filter_: Callable[["XmlSyntaxNode"], bool], maxlevel: int | None = None) -> Optional["XmlSyntaxNode"]:
-        """Finds the first node in iter_tree order that matches the filter."""
-        return next((node for node in self.iter_tree(maxlevel) if filter_(node)), None)
+    def find_first(
+        self, predicate: Callable[["XmlSyntaxNode"], bool], maxlevel: int | None = None
+    ) -> Optional["XmlSyntaxNode"]:
+        """Finds the first node, in document order, for which the predicate is true."""
+        return next((node for node in self.iter_tree(maxlevel) if predicate(node)), None)
 
     @property
     def is_closed(self) -> bool:
