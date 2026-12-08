@@ -149,8 +149,9 @@ class XsdTree:
                 if path.endswith(self.expand_element.name):
                     return self.expand_element
                 result_node = self.node_resolver.get(self.root, path)
-            except ResolverError as e:
-                print(e)
+            except ResolverError:
+                # The element is not defined in the XSD, so there is no node to return.
+                pass
         return result_node
 
     def render(self) -> str:
