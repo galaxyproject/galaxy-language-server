@@ -51,6 +51,7 @@ from galaxyls.constants import Commands
 from galaxyls.services.background import LatestOnlyWorker
 from galaxyls.services.language import GalaxyToolLanguageService
 from galaxyls.services.validation import DocumentValidator
+from galaxyls.services.xml.cache import XmlDocumentCache
 from galaxyls.services.xml.document import XmlDocument
 from galaxyls.services.xml.parser import XmlDocumentParser
 from galaxyls.types import (
@@ -76,6 +77,7 @@ class GalaxyToolsLanguageServer(LanguageServer):
         self.service = GalaxyToolLanguageService()
         self.configuration: GalaxyToolsConfiguration = GalaxyToolsConfiguration()
         self.validation_worker = LatestOnlyWorker(name="galaxyls-validation")
+        self.xml_documents = XmlDocumentCache()
 
 
 language_server = GalaxyToolsLanguageServer()
@@ -122,7 +124,7 @@ def completions(server: GalaxyToolsLanguageServer, params: CompletionParams) -> 
         return None
     document = _get_valid_document(server, params.text_document.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.get_completion(xml_document, params, server.configuration.completion.mode)
     return None
 
@@ -132,7 +134,7 @@ def hover(server: GalaxyToolsLanguageServer, params: TextDocumentPositionParams)
     """Displays Markdown documentation for the element under the cursor."""
     document = _get_valid_document(server, params.text_document.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.get_documentation(xml_document, params.position)
     return None
 
@@ -158,12 +160,14 @@ async def did_open(server: GalaxyToolsLanguageServer, params: DidOpenTextDocumen
 @language_server.feature(TEXT_DOCUMENT_DID_SAVE)
 async def did_save(server: GalaxyToolsLanguageServer, params: DidSaveTextDocumentParams) -> None:
     """Occurs when the xml document is saved to disk."""
+    server.xml_documents.remove(params.text_document.uri)
     await _validate(server, params.text_document.uri)
 
 
 @language_server.feature(TEXT_DOCUMENT_DID_CLOSE)
 def did_close(server: GalaxyToolsLanguageServer, params: DidCloseTextDocumentParams) -> None:
     """Occurs when the xml document is closed."""
+    server.xml_documents.remove(params.text_document.uri)
     server.validation_worker.cancel(params.text_document.uri)
     server.text_document_publish_diagnostics(PublishDiagnosticsParams(uri=params.text_document.uri, diagnostics=[]))
 
@@ -173,7 +177,7 @@ def definition(server: GalaxyToolsLanguageServer, params: TextDocumentPositionPa
     """Provides the location of a symbol definition."""
     document = _get_valid_document(server, params.text_document.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.go_to_definition(xml_document, params.position)
     return None
 
@@ -182,7 +186,7 @@ def definition(server: GalaxyToolsLanguageServer, params: TextDocumentPositionPa
 def document_link(server: GalaxyToolsLanguageServer, params: DocumentLinkParams) -> list[DocumentLink]:
     document = _get_valid_document(server, params.text_document.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.link_provider.get_document_links(xml_document)
     return []
 
@@ -199,7 +203,7 @@ def process_code_actions(server: GalaxyToolsLanguageServer, params: CodeActionPa
     document = _get_valid_document(server, params.text_document.uri)
     if document is None:
         return None
-    xml_document = _get_xml_document(document)
+    xml_document = _get_xml_document(server, document)
     return server.service.get_available_refactoring_actions(xml_document, params)
 
 
@@ -208,7 +212,7 @@ def document_symbol(server: GalaxyToolsLanguageServer, params: DocumentSymbolPar
     """Returns a list of symbols defined in the document."""
     document = _get_valid_document(server, params.text_document.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.symbols_provider.get_document_symbols(xml_document)
     return None
 
@@ -219,7 +223,7 @@ def auto_close_tag(server: GalaxyToolsLanguageServer, params: TextDocumentPositi
     if server.configuration.completion.auto_close_tags:
         document = _get_valid_document(server, params.text_document.uri)
         if document:
-            xml_document = _get_xml_document(document)
+            xml_document = _get_xml_document(server, document)
             return server.service.get_auto_close_tag(xml_document, params.position)
     return None
 
@@ -264,7 +268,7 @@ def sort_single_param_attrs_command(
     """Sorts the attributes of the param element under the cursor."""
     document = _get_valid_document(server, params.text_document.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.sort_single_param_attrs(xml_document, params.position)
     return None
 
@@ -276,7 +280,7 @@ def sort_document_params_attrs_command(
     """Sorts the attributes of all the param elements contained in the document."""
     document = _get_valid_document(server, params.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.sort_document_param_attributes(xml_document)
     return None
 
@@ -305,7 +309,7 @@ def discover_tests_in_document_command(
     """Returns a test suite containing all tests for a particular XML tool document."""
     document = _get_valid_document(server, params.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.test_discovery_service.discover_tests_in_document(xml_document)
     return None
 
@@ -317,7 +321,7 @@ async def cmd_insert_param_reference(
     """Provides a list of possible parameter references to be inserted in the command section of the document."""
     document = _get_valid_document(server, params.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.param_references_provider.get_param_command_references(xml_document)
     return None
 
@@ -329,7 +333,7 @@ async def cmd_insert_param_filter_reference(
     """Provides a list of possible parameter references to be inserted as output filters."""
     document = _get_valid_document(server, params.uri)
     if document:
-        xml_document = _get_xml_document(document)
+        xml_document = _get_xml_document(server, document)
         return server.service.param_references_provider.get_param_filter_references(xml_document)
     return None
 
@@ -357,8 +361,8 @@ async def _validate(server: GalaxyToolsLanguageServer, uri: str) -> None:
 
 
 def _get_diagnostics(server: GalaxyToolsLanguageServer, document: TextDocument) -> list[Diagnostic]:
-    """Runs in the background: must not use the workspace or send messages to the client."""
-    return server.service.get_diagnostics(_get_xml_document(document))
+    """Runs in the background: must not use the workspace, the parsed documents cache or send messages to the client."""
+    return server.service.get_diagnostics(XmlDocumentParser().parse(document))
 
 
 def _get_valid_document(server: GalaxyToolsLanguageServer, uri: str) -> TextDocument | None:
@@ -368,10 +372,9 @@ def _get_valid_document(server: GalaxyToolsLanguageServer, uri: str) -> TextDocu
     return None
 
 
-def _get_xml_document(document: TextDocument) -> XmlDocument:
-    """Parses the input TextDocument and returns an XmlDocument."""
-    xml_document = XmlDocumentParser().parse(document)
-    return xml_document
+def _get_xml_document(server: GalaxyToolsLanguageServer, document: TextDocument) -> XmlDocument:
+    """Returns the parsed document, parsing it only if this version wasn't parsed yet."""
+    return server.xml_documents.get(document)
 
 
 def _is_document_supported(document: TextDocument) -> bool:

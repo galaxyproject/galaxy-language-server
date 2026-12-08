@@ -2,9 +2,11 @@ import pytest
 from lsprotocol.types import (
     Position,
     Range,
+    TextDocumentContentChangeWholeDocument,
 )
 
 from galaxyls.services.xml.utils import (
+    convert_document_offset_to_line,
     convert_document_offset_to_position,
     convert_document_offsets_to_range,
 )
@@ -12,6 +14,32 @@ from galaxyls.tests.unit.utils import TestUtils
 
 
 class TestXmlUtils:
+    @pytest.mark.parametrize(
+        "source",
+        [
+            "",
+            "<tool></tool>",
+            "\n",
+            "\n\n<tool>\n\n",
+            "<tool>\r\n<description/>\r\n</tool>",
+            "<tool>\n<description/>\n<inputs>\n</tool>\n",
+        ],
+    )
+    def test_convert_document_offset_to_line_matches_counting_new_lines_before_the_offset(self, source: str) -> None:
+        document = TestUtils.to_document(source)
+
+        for offset in range(-len(source) - 2, len(source) + 3):
+            expected_line = max(source.count("\n", 0, offset), 0)
+            assert convert_document_offset_to_line(document, offset) == expected_line, offset
+
+    def test_convert_document_offset_to_line_uses_the_current_source(self) -> None:
+        document = TestUtils.to_document("<tool>\n</tool>")
+        assert convert_document_offset_to_line(document, 7) == 1
+
+        document.apply_change(TextDocumentContentChangeWholeDocument(text="<tool></tool>"))
+
+        assert convert_document_offset_to_line(document, 7) == 0
+
     @pytest.mark.parametrize(
         "source, offset, expected_position",
         [

@@ -4,6 +4,8 @@ https://github.com/eclipse/lemminx/tree/master/org.eclipse.lemminx/src/main/java
 Only the minimum subset of the XML dialect used by Galaxy tool wrappers is supported.
 """
 
+import bisect
+import functools
 from collections.abc import Callable
 
 from lsprotocol.types import (
@@ -19,6 +21,20 @@ from .constants import (
 )
 
 
+@functools.lru_cache(maxsize=8)
+def _get_line_start_offsets(source: str) -> list[int]:
+    """Returns the offset where each line of the source starts.
+
+    Kept for the last few sources: building it scans the whole text, and the
+    same text is converted many times (for example, once per symbol in the outline)."""
+    starts = [0]
+    index = source.find(NEW_LINE)
+    while index != -1:
+        starts.append(index + 1)
+        index = source.find(NEW_LINE, index + 1)
+    return starts
+
+
 def convert_document_offset_to_line(document: TextDocument, offset: int) -> int:
     """Converts the given offset in the document to the corresponding line.
 
@@ -29,8 +45,10 @@ def convert_document_offset_to_line(document: TextDocument, offset: int) -> int:
     Returns:
         int: The resulting document line.
     """
-    line = max(document.source.count(NEW_LINE, 0, offset), 0)
-    return line
+    source = document.source
+    if offset < 0:  # Like a negative slice end: counts from the end of the source.
+        offset = max(len(source) + offset, 0)
+    return bisect.bisect_right(_get_line_start_offsets(source), offset) - 1
 
 
 def convert_document_offset_to_position(document: TextDocument, offset: int) -> Position:
