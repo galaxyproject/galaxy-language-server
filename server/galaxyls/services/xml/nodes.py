@@ -416,15 +416,14 @@ class XmlElement(XmlContainerNode):
         return start, end
 
     def get_children_with_name(self, name: str) -> list["XmlElement"]:
-        children = [child for child in self.children if child.name == name]
-        return list(children)
+        return [child for child in self.children if isinstance(child, XmlElement) and child.name == name]
 
     def get_recursive_descendants_with_name(self, name: str) -> list["XmlElement"]:
         descendants = []
         for child in self.children:
-            if child.name == name:
-                descendants.append(child)
             if isinstance(child, XmlElement):
+                if child.name == name:
+                    descendants.append(child)
                 descendants.extend(child.get_recursive_descendants_with_name(name))
         return descendants
 
