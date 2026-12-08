@@ -62,7 +62,7 @@ By default, the server uses IO pipes to communicate with the client. If you want
 python -m galaxyls --tcp --host=127.0.0.1 --port=2087
 ```
 
-To check if everything went ok, you can look at the content of the server log file (`galaxy-language-server.log`) that should contain the following lines:
+The server writes warnings and errors to `galaxy-language-server.log` in the current directory. To log more, pass `--log-level=INFO` or `--log-level=DEBUG`. With `--log-level=INFO`, you can check if everything went ok in the log file, which should contain the following lines:
 
 ```
 INFO:pygls.server:Starting server on 127.0.0.1:2087
