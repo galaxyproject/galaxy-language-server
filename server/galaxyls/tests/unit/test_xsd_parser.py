@@ -113,6 +113,23 @@ class TestXsdParserClass:
         assert node
         assert node.name == expected
 
+    @pytest.mark.parametrize(
+        "stack",
+        [
+            ["testElement", "unknownElement"],
+            ["testElement", "firstElement", "unknownElement"],
+        ],
+    )
+    def test_tree_find_node_by_stack_with_unknown_element_returns_none_without_output(
+        self, xsd_parser: GalaxyToolXsdParser, stack: list[str], capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        tree = xsd_parser.get_tree()
+
+        node = tree.find_node_by_stack(stack)
+
+        assert node is None
+        assert capsys.readouterr().out == ""
+
     def test_get_documentation_returns_valid_when_exists(self, xsd_parser: GalaxyToolXsdParser) -> None:
         tree = xsd_parser.get_tree()
 
