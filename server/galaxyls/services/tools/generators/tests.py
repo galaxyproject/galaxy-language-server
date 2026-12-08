@@ -529,9 +529,11 @@ class GalaxyToolTestUpdater(WorkspaceEditsGenerator):
         return root
 
     def _get_valid_ancestors(self, input_param: XmlElement) -> list[XmlElement]:
-        ancestors = input_param.ancestors
-        ancestors = [ancestor for ancestor in ancestors if self._is_valid_ancestor(ancestor)]
-        return ancestors
+        return [
+            ancestor
+            for ancestor in input_param.ancestors
+            if isinstance(ancestor, XmlElement) and self._is_valid_ancestor(ancestor)
+        ]
 
     def _remove_params(self, params: set[XmlElement], result_edits: list[ReplaceTextRangeResult]) -> None:
         for param in sorted(

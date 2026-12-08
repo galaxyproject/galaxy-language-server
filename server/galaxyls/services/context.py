@@ -137,7 +137,7 @@ class XmlContext:
     @property
     def attribute_name(self) -> str | None:
         """The name of the attribute if the context is an attribute or None."""
-        return self._node and self._node.get_attribute_name()
+        return self._node.get_attribute_name() if self._node else None
 
     @property
     def is_content(self) -> bool:
