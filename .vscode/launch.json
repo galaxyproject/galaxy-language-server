@@ -23,7 +23,7 @@
       "console": "internalConsole",
       "request": "launch",
       "module": "galaxyls",
-      "args": ["--tcp"],
+      "args": ["--tcp", "--log-level=DEBUG"],
       "justMyCode": false,
       "cwd": "${workspaceFolder}/server",
       "env": {
