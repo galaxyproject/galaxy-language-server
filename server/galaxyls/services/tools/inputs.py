@@ -2,10 +2,7 @@ from typing import (
     cast,
 )
 
-from anytree import (  # type: ignore
-    NodeMixin,
-    find,
-)
+from anytree import NodeMixin  # type: ignore
 
 from galaxyls.services.tools.constants import (
     BOOLEAN,
@@ -184,8 +181,9 @@ class GalaxyToolInputTree:
         name = conditional.get_attribute_value(NAME)
         if name and option_value:
             conditional_node = ConditionalInputNode(name, option_value, element=conditional, parent=parent)
-            when = find(
-                conditional, filter_=lambda el: el.name == WHEN and el.get_attribute_value(VALUE) == option_value, maxlevel=2
+            when = conditional.find_first(
+                lambda el: isinstance(el, XmlElement) and el.name == WHEN and el.get_attribute_value(VALUE) == option_value,
+                maxlevel=2,
             )
             when = cast(XmlElement, when)
             if when:

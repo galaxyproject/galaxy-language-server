@@ -62,7 +62,7 @@ class XmlDocumentParser:
                     current = cast(XmlSyntaxNode, current.parent)
                 child = XmlElement(scanner.get_token_offset(), scanner.get_token_end())
                 child.start_tag_open_offset = scanner.get_token_offset()
-                child.parent = current
+                current.add_child(child)
                 current = child
 
             elif token == TokenType.StartTag:
@@ -99,7 +99,7 @@ class XmlDocumentParser:
                     element = XmlElement(scanner.get_token_offset() - 2, scanner.get_token_end())
                     element.end_tag_open_offset = end_tag_open_offset
                     element.name = close_tag
-                    element.parent = node
+                    node.add_child(element)
                     current = element
 
             elif token == TokenType.StartTagSelfClose:
@@ -146,7 +146,7 @@ class XmlDocumentParser:
 
             elif token == TokenType.CDATATagOpen:
                 cdata = XmlCDATASection(scanner.get_token_offset(), text_length)
-                cdata.parent = current
+                current.add_child(cdata)
                 current = cdata
 
             elif token == TokenType.CDATAContent:
@@ -166,13 +166,13 @@ class XmlDocumentParser:
                 if current.is_closed:
                     current = cast(XmlSyntaxNode, current.parent)
                 comment = XmlComment(scanner.get_token_offset(), text_length)
-                comment.parent = current
+                current.add_child(comment)
                 current = comment
 
             elif token == TokenType.Content:
                 content = XmlContent(scanner.get_token_offset(), scanner.get_token_end())
                 content._closed = True
-                content.parent = current
+                current.add_child(content)
 
             elif token == TokenType.Comment:
                 comment = cast(XmlComment, current)
@@ -186,7 +186,7 @@ class XmlDocumentParser:
 
             elif token == TokenType.StartPrologOrPI:
                 pi = XmlProcessingInstruction(scanner.get_token_offset(), text_length)
-                pi.parent = current
+                current.add_child(pi)
                 current = pi
 
             elif token == TokenType.PIContent:
@@ -217,4 +217,4 @@ class XmlDocumentParser:
         # The expected token is not an EndTag, create a fake end tag element
         element = XmlElement(end_tag_open_offset, end_tag_open_offset + 2)
         element.end_tag_open_offset = end_tag_open_offset
-        element.parent = current
+        current.add_child(element)

@@ -2,18 +2,20 @@ from abc import (
     ABC,
     abstractmethod,
 )
+from collections.abc import (
+    Callable,
+    Iterator,
+)
 from typing import (
     Optional,
     cast,
 )
 
-from anytree import NodeMixin  # type: ignore
-
 from galaxyls.services.xml.constants import UNDEFINED_OFFSET
 from galaxyls.services.xml.types import NodeType
 
 
-class XmlSyntaxNode(ABC, NodeMixin):
+class XmlSyntaxNode(ABC):
     """Abstract base class that represents a syntax node in the syntax tree."""
 
     def __init__(self) -> None:
@@ -21,6 +23,48 @@ class XmlSyntaxNode(ABC, NodeMixin):
         self.start: int = UNDEFINED_OFFSET
         self.end: int = UNDEFINED_OFFSET
         self._closed: bool = False
+        self._parent: XmlSyntaxNode | None = None
+        self.children: list[XmlSyntaxNode] = []
+
+    @property
+    def parent(self) -> Optional["XmlSyntaxNode"]:
+        """The node that contains this node. Use add_child on the parent to set it."""
+        return self._parent
+
+    def add_child(self, child: "XmlSyntaxNode") -> None:
+        """Appends a node that has no parent yet to the children of this node."""
+        child._parent = self
+        self.children.append(child)
+
+    @property
+    def ancestors(self) -> list["XmlSyntaxNode"]:
+        """The ancestors of this node, starting at the root of the tree."""
+        ancestors = []
+        node = self.parent
+        while node is not None:
+            ancestors.append(node)
+            node = node.parent
+        ancestors.reverse()
+        return ancestors
+
+    def iter_tree(self, maxlevel: int | None = None) -> Iterator["XmlSyntaxNode"]:
+        """Iterates over this node and its descendants in document order.
+
+        Args:
+            maxlevel (int, optional): The number of levels to visit. 1 is only this node.
+        """
+        pending: list[tuple[XmlSyntaxNode, int]] = [(self, 1)]
+        while pending:
+            node, level = pending.pop()
+            yield node
+            if maxlevel is None or level < maxlevel:
+                pending.extend((child, level + 1) for child in reversed(node.children))
+
+    def find_first(
+        self, predicate: Callable[["XmlSyntaxNode"], bool], maxlevel: int | None = None
+    ) -> Optional["XmlSyntaxNode"]:
+        """Finds the first node, in document order, for which the predicate is true."""
+        return next((node for node in self.iter_tree(maxlevel) if predicate(node)), None)
 
     @property
     def is_closed(self) -> bool:
@@ -78,7 +122,7 @@ class XmlSyntaxNode(ABC, NodeMixin):
     def find_node_at(self, offset: int) -> "XmlSyntaxNode":
         """Finds the syntax node at the given document offset."""
         try:
-            child = cast(XmlSyntaxNode, next(child for child in self.children if child.is_at(offset)))
+            child = next(child for child in self.children if child.is_at(offset))
             return child.find_node_at(offset)
         except StopIteration:
             if self.is_at(offset):
@@ -106,8 +150,7 @@ class XmlSyntaxNode(ABC, NodeMixin):
         if self.is_element:
             return cast(XmlElement, self)
         if self.parent:
-            parent: XmlSyntaxNode = cast(XmlSyntaxNode, self.parent)
-            return parent.get_parent_element()
+            return self.parent.get_parent_element()
         return None
 
     def get_offsets(self, _: int) -> tuple[int, int]:
@@ -169,10 +212,10 @@ class XmlAttribute(XmlSyntaxNode):
         self.end = end
         self.owner = owner
         self.key = XmlAttributeKey(name, start, end, self)
-        self.key.parent = self
+        self.add_child(self.key)
         self.has_delimiter: bool = False
         self.value: XmlAttributeValue | None = None
-        self.parent = owner
+        owner.add_child(self)
 
     def __repr__(self) -> str:
         return f"XmlAttribute[{self.name}={self.get_value()}]"
@@ -243,7 +286,7 @@ class XmlAttributeValue(XmlContainerNode):
         self.start = start
         self.end = end
         self.owner = owner
-        self.parent = owner
+        owner.add_child(self)
 
     def update(self, value: str | None, start: int, end: int) -> None:
         self.quoted = value
@@ -416,15 +459,14 @@ class XmlElement(XmlContainerNode):
         return start, end
 
     def get_children_with_name(self, name: str) -> list["XmlElement"]:
-        children = [child for child in self.children if child.name == name]
-        return list(children)
+        return [child for child in self.children if isinstance(child, XmlElement) and child.name == name]
 
     def get_recursive_descendants_with_name(self, name: str) -> list["XmlElement"]:
-        descendants = []
+        descendants: list[XmlElement] = []
         for child in self.children:
-            if child.name == name:
-                descendants.append(child)
             if isinstance(child, XmlElement):
+                if child.name == name:
+                    descendants.append(child)
                 descendants.extend(child.get_recursive_descendants_with_name(name))
         return descendants
 

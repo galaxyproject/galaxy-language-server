@@ -50,7 +50,7 @@ class ParamReferencesProvider:
         # Skip the first 3 ancestors (document root, tool, inputs) to start at the input element.
         ancestors = param.ancestors[3:]
         for ancestor in ancestors:
-            name = ancestor.get_attribute_value("name")
+            name = ancestor.get_attribute_value("name") if isinstance(ancestor, XmlElement) else None
             if name:
                 path.append(name)
         name = self._get_param_name(param)

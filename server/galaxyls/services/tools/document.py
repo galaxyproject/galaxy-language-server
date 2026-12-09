@@ -3,7 +3,6 @@ from typing import (
     cast,
 )
 
-from anytree import find  # type: ignore
 from galaxy.util import xml_macros
 from lsprotocol.types import (
     Position,
@@ -77,7 +76,7 @@ class GalaxyToolXmlDocument:
         Returns:
             Optional[XmlElement]: The first element matching the name.
         """
-        node = find(self.xml_document, filter_=lambda node: node.name == name, maxlevel=maxlevel)
+        node = self.xml_document.find_first(lambda node: node.name == name, maxlevel=maxlevel)
         return cast(XmlElement, node)
 
     def get_content_range(self, element: XmlContainerNode | None) -> Range | None:

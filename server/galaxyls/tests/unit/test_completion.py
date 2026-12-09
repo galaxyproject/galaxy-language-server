@@ -165,9 +165,9 @@ class TestXmlCompletionServiceClass:
         fake_root.end_tag_close_offset = 15
         fake_child = XmlElement()
         fake_child.name = "child"
-        fake_child.parent = fake_root
+        fake_root.add_child(fake_child)
         fake_child = XmlElement()
-        fake_child.parent = fake_root
+        fake_root.add_child(fake_child)
         fake_context = XmlContext(fake_xml_doc, fake_tree.root, fake_root)
         service = XmlCompletionService(fake_tree, fake_definitions_provider)
 

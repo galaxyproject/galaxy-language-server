@@ -3,7 +3,6 @@ from typing import (
     cast,
 )
 
-from anytree.search import findall  # type: ignore
 from galaxy.util import xml_macros
 from lsprotocol.types import (
     Position,
@@ -79,11 +78,9 @@ class XmlDocument(XmlSyntaxNode):
         Returns:
             bool: True if the tool contains at least one <expand> elements.
         """
-        try:
-            found = findall(self.root, filter_=lambda node: node.name in MACRO_RELATED_TAGS, mincount=1)
-            return len(found) > 0
-        except BaseException:
+        if self.root is None:
             return False
+        return any(node.name in MACRO_RELATED_TAGS for node in self.root.iter_tree())
 
     @property
     def document_type(self) -> DocumentType:
@@ -254,8 +251,7 @@ class XmlDocument(XmlSyntaxNode):
     def find_all_elements_with_name(self, name: str) -> list[XmlElement]:
         """Returns a list with all the elements contained in the document matching the given name."""
         if self.root:
-            found = findall(self.root, filter_=lambda node: isinstance(node, XmlElement) and node.name == name)
-            return list(found)
+            return [node for node in self.root.iter_tree() if isinstance(node, XmlElement) and node.name == name]
         return []
 
     def get_text_between_offsets(self, start: int, end: int) -> str:
