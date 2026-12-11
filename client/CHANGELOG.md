@@ -1,5 +1,13 @@
 # Galaxy Tools (VS Code Extension) Changelog
 
+## [0.17.0] - 2026-12-11
+
+### Changed
+
+- Require VS Code 1.91 or later ([#387](https://github.com/galaxyproject/galaxy-language-server/pull/387)).
+- Require Python 3.11 or later for the language server ([#388](https://github.com/galaxyproject/galaxy-language-server/pull/388)).
+- Updated Galaxy Language Server [v0.17.0](../server/CHANGELOG.md#0170---2026-12-11)
+
 ## [0.16.1] - 2026-12-03
 
 ### Changed
