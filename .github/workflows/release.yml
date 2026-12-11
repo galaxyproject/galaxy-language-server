@@ -93,7 +93,8 @@ jobs:
           prerelease: false
           generate_release_notes: true
           files: |
-            server/dist/*
+            server/dist/*.whl
+            server/dist/*.tar.gz
             ${{ steps.packageExtension.outputs.vsixPath }}
 
       # --- Publish Python Package to PyPI ---
