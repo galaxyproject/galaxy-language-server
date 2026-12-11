@@ -1,1 +1,1 @@
-GLS_VERSION = "0.16.1"
+GLS_VERSION = "0.17.0"
