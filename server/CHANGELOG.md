@@ -1,5 +1,22 @@
 # Galaxy Language Server Changelog
 
+## [0.17.0] - 2026-12-11
+
+### Changed
+
+- Require Python 3.11 or later ([#388](https://github.com/galaxyproject/galaxy-language-server/pull/388)).
+- Update pygls to 3.0.0 ([#393](https://github.com/galaxyproject/galaxy-language-server/pull/393)).
+- Validate documents in the background, so completion, hover and other requests no longer wait for the validation to finish ([#395](https://github.com/galaxyproject/galaxy-language-server/pull/395)).
+- Parse each document version only once and find line numbers faster, making requests faster while typing ([#396](https://github.com/galaxyproject/galaxy-language-server/pull/396)).
+- Build the XML syntax tree faster ([#399](https://github.com/galaxyproject/galaxy-language-server/pull/399)).
+- Log only warnings and errors by default, so the log file no longer grows large ([#398](https://github.com/galaxyproject/galaxy-language-server/pull/398)).
+
+### Fixed
+
+- Fix building the server from its source distribution ([#394](https://github.com/galaxyproject/galaxy-language-server/pull/394)).
+- Don't print to standard output when an element isn't in the XSD, which could break the connection with the editor ([#397](https://github.com/galaxyproject/galaxy-language-server/pull/397)).
+- Fix the insert param reference commands failing while an attribute value has no closing quote ([#399](https://github.com/galaxyproject/galaxy-language-server/pull/399)).
+
 ## [0.16.1] - 2026-12-03
 
 ### Changed
