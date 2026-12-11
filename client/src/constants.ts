@@ -3,7 +3,7 @@ export const Constants = {
     LS_VENV_NAME: "glsenv",
     GALAXY_LS_PACKAGE: "galaxy-language-server",
     GALAXY_LS: "galaxyls",
-    GALAXY_LS_VERSION: "0.16.1",
+    GALAXY_LS_VERSION: "0.17.0",
     LANGUAGE_ID: "galaxytool",
     TOOL_DOCUMENT_EXTENSION: "xml",
 
