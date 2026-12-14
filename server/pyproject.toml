@@ -38,7 +38,7 @@ Homepage = "https://github.com/galaxyproject/galaxy-language-server/tree/main/se
 
 [dependency-groups]
 dev = [
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "lxml-stubs==0.5.1",
     "mypy==2.4.1",
     "pytest-cov==7.1.0",
