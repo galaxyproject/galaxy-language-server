@@ -30,6 +30,9 @@ export const ERROR_MESSAGES = {
     ENVIRONMENT_CREATION_FAILED: "Failed to create virtual environment",
 
     PACKAGE_INSTALLATION_FAILED: (packageName: string) => `Failed to install Python package ${packageName}`,
+
+    CONSTRAINTS_FILE_MISSING: (path: string) =>
+        `The extension package is incomplete: ${path} is missing. Please reinstall the extension.`,
 };
 
 /**

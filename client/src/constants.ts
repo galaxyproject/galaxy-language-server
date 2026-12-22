@@ -4,6 +4,7 @@ export const Constants = {
     GALAXY_LS_PACKAGE: "galaxy-language-server",
     GALAXY_LS: "galaxyls",
     GALAXY_LS_VERSION: "0.17.0",
+    GALAXY_LS_CONSTRAINTS_FILE: "server-constraints.txt",
     LANGUAGE_ID: "galaxytool",
     TOOL_DOCUMENT_EXTENSION: "xml",
 

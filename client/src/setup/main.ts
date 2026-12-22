@@ -1,3 +1,4 @@
+import { existsSync } from "fs";
 import { ExtensionContext, ProgressLocation, window } from "vscode";
 import { LocalStorageService } from "../configuration/storage";
 import { Constants } from "../constants";
@@ -73,6 +74,12 @@ export async function installLanguageServer(context: ExtensionContext): Promise<
         },
         async (): Promise<string> => {
             try {
+                // The dependency versions to install, exported from the server's lock file when packaging
+                const constraintsPath = context.asAbsolutePath(Constants.GALAXY_LS_CONSTRAINTS_FILE);
+                if (!existsSync(constraintsPath)) {
+                    throw new Error(ERROR_MESSAGES.CONSTRAINTS_FILE_MISSING(constraintsPath));
+                }
+
                 // Find suitable Python installation
                 if (!environment.exists()) {
                     logger.info(PROGRESS_MESSAGES.CHECKING_VERSION);
@@ -108,11 +115,21 @@ export async function installLanguageServer(context: ExtensionContext): Promise<
 
                 // Install language server package
                 logger.info(PROGRESS_MESSAGES.INSTALLING_PACKAGE(Constants.GALAXY_LS_PACKAGE));
-                const installResult = await packageManager.install(
+                let installResult = await packageManager.install(
                     venvPython,
                     Constants.GALAXY_LS_PACKAGE,
                     Constants.GALAXY_LS_VERSION,
+                    constraintsPath,
                 );
+                if (!installResult.success) {
+                    // For example a Python newer than the lock file, with no wheels for some locked versions
+                    logger.warn("Installing the tested dependency versions failed, trying the newest compatible ones");
+                    installResult = await packageManager.install(
+                        venvPython,
+                        Constants.GALAXY_LS_PACKAGE,
+                        Constants.GALAXY_LS_VERSION,
+                    );
+                }
 
                 if (!installResult.success) {
                     logger.error(`Failed to install Galaxy Language Server package: ${installResult.error}`);

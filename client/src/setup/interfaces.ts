@@ -88,9 +88,15 @@ export interface IPackageManager {
      * @param pythonPath Path to the Python executable
      * @param packageName Name of the package to install
      * @param version Version to install
+     * @param constraintsPath Optional constraints file with the dependency versions to install
      * @returns Installation result
      */
-    install(pythonPath: string, packageName: string, version: string): Promise<InstallationResult>;
+    install(
+        pythonPath: string,
+        packageName: string,
+        version: string,
+        constraintsPath?: string,
+    ): Promise<InstallationResult>;
 
     /**
      * Install a package in editable mode from a local path.
