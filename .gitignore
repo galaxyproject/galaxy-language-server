@@ -141,3 +141,6 @@ dmypy.json
 # Node
 out
 node_modules
+
+# Exported from server/uv.lock when packaging the extension
+client/server-constraints.txt

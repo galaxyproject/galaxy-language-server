@@ -314,7 +314,8 @@
   },
   "main": "./dist/extension",
   "scripts": {
-    "vscode:prepublish": "npm run check-types && node esbuild.js --production",
+    "vscode:prepublish": "npm run check-types && node esbuild.js --production && npm run export-server-constraints",
+    "export-server-constraints": "uv export --project ../server --locked --no-dev --no-emit-project --no-hashes --no-annotate --quiet --output-file server-constraints.txt",
     "compile": "npm run check-types && node esbuild.js",
     "check-types": "tsc --noEmit",
     "watch": "node esbuild.js --watch",

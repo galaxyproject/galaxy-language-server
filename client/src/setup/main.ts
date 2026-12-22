@@ -1,3 +1,4 @@
+import { existsSync } from "fs";
 import { ExtensionContext, ProgressLocation, window } from "vscode";
 import { LocalStorageService } from "../configuration/storage";
 import { Constants } from "../constants";
@@ -73,6 +74,12 @@ export async function installLanguageServer(context: ExtensionContext): Promise<
         },
         async (): Promise<string> => {
             try {
+                // The dependency versions to install, exported from the server's lock file when packaging
+                const constraintsPath = context.asAbsolutePath(Constants.GALAXY_LS_CONSTRAINTS_FILE);
+                if (!existsSync(constraintsPath)) {
+                    throw new Error(ERROR_MESSAGES.CONSTRAINTS_FILE_MISSING(constraintsPath));
+                }
+
                 // Find suitable Python installation
                 if (!environment.exists()) {
                     logger.info(PROGRESS_MESSAGES.CHECKING_VERSION);
@@ -112,6 +119,7 @@ export async function installLanguageServer(context: ExtensionContext): Promise<
                     venvPython,
                     Constants.GALAXY_LS_PACKAGE,
                     Constants.GALAXY_LS_VERSION,
+                    constraintsPath,
                 );
 
                 if (!installResult.success) {

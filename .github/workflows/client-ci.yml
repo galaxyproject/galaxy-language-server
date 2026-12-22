@@ -41,3 +41,24 @@ jobs:
       - name: Run integration tests
         run: npm run test:e2e
         if: runner.os != 'Linux'
+
+  package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install
+      - name: Package the extension
+        run: npx --yes "@vscode/vsce@4.1.1" package --out galaxy-tools.vsix
+      - name: Check the package has the server constraints
+        run: unzip -l galaxy-tools.vsix | grep -q "extension/server-constraints.txt"

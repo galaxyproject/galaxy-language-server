@@ -11,7 +11,12 @@ import { getErrorMessage } from "../utils";
 abstract class BasePackageManager implements IPackageManager {
     constructor(protected execAsync: ExecAsyncFn) {}
 
-    abstract install(pythonPath: string, packageName: string, version: string): Promise<InstallationResult>;
+    abstract install(
+        pythonPath: string,
+        packageName: string,
+        version: string,
+        constraintsPath: string,
+    ): Promise<InstallationResult>;
     abstract installEditable(pythonPath: string, packagePath: string): Promise<InstallationResult>;
     abstract upgrade(pythonPath: string, packages: string[]): Promise<InstallationResult>;
     abstract getName(): string;
@@ -75,8 +80,13 @@ export class UvPackageManager extends BasePackageManager {
         return "uv";
     }
 
-    async install(pythonPath: string, packageName: string, version: string): Promise<InstallationResult> {
-        const command = `uv pip install --python "${pythonPath}" ${packageName}==${version}`;
+    async install(
+        pythonPath: string,
+        packageName: string,
+        version: string,
+        constraintsPath: string,
+    ): Promise<InstallationResult> {
+        const command = `uv pip install --python "${pythonPath}" -c "${constraintsPath}" ${packageName}==${version}`;
         logger.debug(`Installing ${packageName} with uv: ${command}`);
 
         const result = await this.executeCommand(command, [
@@ -135,8 +145,13 @@ export class PipPackageManager extends BasePackageManager {
         return "pip";
     }
 
-    async install(pythonPath: string, packageName: string, version: string): Promise<InstallationResult> {
-        const command = `"${pythonPath}" -m pip install ${packageName}==${version}`;
+    async install(
+        pythonPath: string,
+        packageName: string,
+        version: string,
+        constraintsPath: string,
+    ): Promise<InstallationResult> {
+        const command = `"${pythonPath}" -m pip install -c "${constraintsPath}" ${packageName}==${version}`;
         logger.debug(`Installing ${packageName} with pip: ${command}`);
 
         const result = await this.executeCommand(command, ["Successfully installed", "Successfully built"]);

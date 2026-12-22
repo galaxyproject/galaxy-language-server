@@ -41,6 +41,25 @@ jobs:
         with:
           ref: refs/tags/${{ env.TAG }}
 
+      # The extension pins the server's dependencies from uv.lock, which only fit the server version it installs.
+      - name: Check versions match the tag
+        run: |
+          expected="${TAG#v}"
+          server=$(sed -n 's/^GLS_VERSION = "\(.*\)"$/\1/p' server/galaxyls/version.py)
+          installed=$(sed -n 's/^ *GALAXY_LS_VERSION: "\(.*\)",$/\1/p' client/src/constants.ts)
+          extension=$(jq -r .version client/package.json)
+          echo "tag=$expected server=$server GALAXY_LS_VERSION=$installed extension=$extension"
+          if [[ "$server" != "$expected" || "$installed" != "$expected" || "$extension" != "$expected" ]]; then
+            echo "::error::Versions don't match the tag $TAG"
+            exit 1
+          fi
+
+      # Packaging the extension also needs uv: it exports the server's dependency versions from uv.lock.
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
       # --- Prepare and Package Client ---
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -57,14 +76,13 @@ jobs:
         run: |
           vsix="$GITHUB_WORKSPACE/client/galaxy-tools-${TAG#v}.vsix"
           npx --yes "@vscode/vsce@$VSCE_VERSION" package --out "$vsix"
+          if ! unzip -l "$vsix" | grep -q "extension/server-constraints.txt"; then
+            echo "::error::$vsix does not contain server-constraints.txt"
+            exit 1
+          fi
           echo "vsixPath=$vsix" >> "$GITHUB_OUTPUT"
 
       # --- Prepare and Package Server ---
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
       - name: Package Python Server
         run: uv build
         working-directory: server
