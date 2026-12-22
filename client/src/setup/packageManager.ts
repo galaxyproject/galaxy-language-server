@@ -5,6 +5,10 @@ import { logger } from "../logger";
 import { ExecAsyncFn } from "./types";
 import { getErrorMessage } from "../utils";
 
+function constraintsOption(constraintsPath?: string): string {
+    return constraintsPath ? ` -c "${constraintsPath}"` : "";
+}
+
 /**
  * Base class for package managers with common functionality.
  */
@@ -15,7 +19,7 @@ abstract class BasePackageManager implements IPackageManager {
         pythonPath: string,
         packageName: string,
         version: string,
-        constraintsPath: string,
+        constraintsPath?: string,
     ): Promise<InstallationResult>;
     abstract installEditable(pythonPath: string, packagePath: string): Promise<InstallationResult>;
     abstract upgrade(pythonPath: string, packages: string[]): Promise<InstallationResult>;
@@ -84,9 +88,9 @@ export class UvPackageManager extends BasePackageManager {
         pythonPath: string,
         packageName: string,
         version: string,
-        constraintsPath: string,
+        constraintsPath?: string,
     ): Promise<InstallationResult> {
-        const command = `uv pip install --python "${pythonPath}" -c "${constraintsPath}" ${packageName}==${version}`;
+        const command = `uv pip install --python "${pythonPath}"${constraintsOption(constraintsPath)} ${packageName}==${version}`;
         logger.debug(`Installing ${packageName} with uv: ${command}`);
 
         const result = await this.executeCommand(command, [
@@ -149,9 +153,9 @@ export class PipPackageManager extends BasePackageManager {
         pythonPath: string,
         packageName: string,
         version: string,
-        constraintsPath: string,
+        constraintsPath?: string,
     ): Promise<InstallationResult> {
-        const command = `"${pythonPath}" -m pip install -c "${constraintsPath}" ${packageName}==${version}`;
+        const command = `"${pythonPath}" -m pip install${constraintsOption(constraintsPath)} ${packageName}==${version}`;
         logger.debug(`Installing ${packageName} with pip: ${command}`);
 
         const result = await this.executeCommand(command, ["Successfully installed", "Successfully built"]);

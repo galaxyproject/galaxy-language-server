@@ -41,7 +41,8 @@ jobs:
         with:
           ref: refs/tags/${{ env.TAG }}
 
-      # The extension pins the server's dependencies from uv.lock, which only fit the server version it installs.
+      # The extension installs GALAXY_LS_VERSION of the server with the dependency versions in this tag's uv.lock,
+      # so it must be the version built from this tag.
       - name: Check versions match the tag
         run: |
           expected="${TAG#v}"

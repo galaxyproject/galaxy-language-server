@@ -88,14 +88,14 @@ export interface IPackageManager {
      * @param pythonPath Path to the Python executable
      * @param packageName Name of the package to install
      * @param version Version to install
-     * @param constraintsPath Path to a constraints file that pins the versions of its dependencies
+     * @param constraintsPath Optional constraints file with the dependency versions to install
      * @returns Installation result
      */
     install(
         pythonPath: string,
         packageName: string,
         version: string,
-        constraintsPath: string,
+        constraintsPath?: string,
     ): Promise<InstallationResult>;
 
     /**
