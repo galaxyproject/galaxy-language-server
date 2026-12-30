@@ -139,6 +139,10 @@ Whenever you write a closing (`>`), the corresponding closing tag will be insert
 
 Snippets can be really helpful to speed up your tool wrapper development. They allow you to quickly create common blocks and let you enter just the important information by pressing `tab` and navigating to the next available value.
 
+Use `gx-creator` to credit the wrapper author and `gx-threads` inside `<command>` to use the threads allocated by Galaxy. In `<inputs>`, use `gx-repeat` for a repeatable group or `gx-conditional-paired-collection` to accept single-end reads, two paired-end files, or a paired collection.
+
+Try `gx-text-options-param` in `<inputs>` with `gx-output-change-format` in `<outputs>`. With their defaults, entering `tabular` in the text field changes the output format from `txt` to `tabular`.
+
 > If you want to add more snippets check the [guide](./docs/CONTRIBUTING.md#adding-snippets) in the contribution guidelines.
 
 ## Embedded syntax highlighting

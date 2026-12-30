@@ -40,6 +40,59 @@ suite("Command Tests", () => {
     suiteSetup(createSuiteSetup("Commands"));
     teardown(teardownTest);
 
+    test("Suggests gx-threads inside the gx-tool command block", async () => {
+        const { document } = await openTempDocumentInEditor(`<tool>
+    <command detect_errors="exit_code"><![CDATA[
+        program gx-threads
+    ]]></command>
+</tool>`);
+        const completions = await vscode.commands.executeCommand<vscode.CompletionList>(
+            "vscode.executeCompletionItemProvider",
+            document.uri,
+            document.lineAt(2).range.end,
+        );
+
+        assert.ok(
+            completions.items.some((item) => {
+                const label = typeof item.label === "string" ? item.label : item.label.label;
+                return item.kind === vscode.CompletionItemKind.Snippet && label === "gx-threads";
+            }),
+            "Expected gx-threads in command completions",
+        );
+    });
+
+    for (const [name, ...fragments] of [
+        ["Galaxy threads", "--threads \\${GALAXY_SLOTS:-1}"],
+        ["Tool creator", "<creator>", '<person name="Full name" />'],
+        ["Repeat inputs", '<repeat name="series" title="Series">', "<param ", "</repeat>"],
+        [
+            "Text parameter with options",
+            'type="text" value="txt"',
+            '<option value="txt">txt</option>',
+            '<option value="tabular">tabular</option>',
+        ],
+        [
+            "Output with change_format",
+            'label="${tool.name} on ${on_string}"',
+            "<change_format>",
+            '<when input="out_format" value="tabular" format="tabular" />',
+        ],
+        [
+            "Paired collection conditional",
+            '<option value="collection">',
+            '<when value="collection">',
+            'type="data_collection" collection_type="paired"',
+        ],
+    ]) {
+        test(`Insert snippet expands ${name}`, async () => {
+            const { document } = await openTempDocumentInEditor("");
+
+            await vscode.commands.executeCommand("editor.action.insertSnippet", { name, langId: document.languageId });
+
+            assertIncludes(document.getText(), ...fragments);
+        });
+    }
+
     test("Sort document params attributes sorts every param", async () => {
         const { document } = await openTempDocumentInEditor(UNSORTED_PARAMS_TOOL);
 

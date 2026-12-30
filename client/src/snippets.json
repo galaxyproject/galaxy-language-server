@@ -59,6 +59,11 @@
         ],
         "description": "Creates a basic Galaxy tool structure"
     },
+    "Tool creator": {
+        "prefix": "gx-creator",
+        "body": ["<creator>", "    <person name=\"${1:Full name}\" />", "</creator>"],
+        "description": "Add the person who created the tool wrapper"
+    },
     "Conditional Select": {
         "prefix": "gx-conditional-select",
         "body": [
@@ -75,6 +80,38 @@
             "</conditional>"
         ],
         "description": "Conditional parameter select with two options"
+    },
+    "Paired collection conditional": {
+        "prefix": "gx-conditional-paired-collection",
+        "body": [
+            "<conditional name=\"${1:reads}\">",
+            "    <param name=\"${2:layout}\" type=\"select\" label=\"Read layout\">",
+            "        <option value=\"single\">Single-end</option>",
+            "        <option value=\"paired\">Paired-end</option>",
+            "        <option value=\"collection\">Paired collection</option>",
+            "    </param>",
+            "    <when value=\"single\">",
+            "        <param name=\"input\" type=\"data\" format=\"${3:fastqsanger,fastqsanger.gz}\" label=\"Reads\" />",
+            "    </when>",
+            "    <when value=\"paired\">",
+            "        <param name=\"forward\" type=\"data\" format=\"$3\" label=\"Forward reads\" />",
+            "        <param name=\"reverse\" type=\"data\" format=\"$3\" label=\"Reverse reads\" />",
+            "    </when>",
+            "    <when value=\"collection\">",
+            "        <param name=\"pair\" type=\"data_collection\" collection_type=\"paired\" format=\"$3\" label=\"Paired reads\" />",
+            "    </when>",
+            "</conditional>"
+        ],
+        "description": "Choose between single-end reads, paired-end reads and a paired collection"
+    },
+    "Repeat inputs": {
+        "prefix": "gx-repeat",
+        "body": [
+            "<repeat name=\"${1:series}\" title=\"${2:Series}\">",
+            "    ${3:<param name=\"input\" type=\"data\" format=\"tabular\" label=\"Dataset\" />}",
+            "</repeat>"
+        ],
+        "description": "Repeat a group of input parameters"
     },
     "Select parameter with 3 options": {
         "prefix": "gx-select-3-param",
@@ -147,6 +184,16 @@
         ],
         "description": "Text parameter with sanitizer"
     },
+    "Text parameter with options": {
+        "prefix": "gx-text-options-param",
+        "body": [
+            "<param name=\"${1:out_format}\" type=\"text\" value=\"${2:txt}\" label=\"${3:Output format}\">",
+            "    <option value=\"$2\">$2</option>",
+            "    <option value=\"${4:tabular}\">$4</option>",
+            "</param>"
+        ],
+        "description": "Suggest two values while allowing free text"
+    },
     "Reference source selector for FASTA files": {
         "prefix": "gx-reference-source-selector-fasta",
         "body": [
@@ -181,6 +228,17 @@
         "prefix": "gx-output-single",
         "body": ["<data name=\"$1\" format=\"$2\" label=\"\\${tool.name} on \\${on_string}\" />"],
         "description": "Add a simple single output."
+    },
+    "Output with change_format": {
+        "prefix": "gx-output-change-format",
+        "body": [
+            "<data name=\"${1:output}\" format=\"${2:txt}\" label=\"\\${tool.name} on \\${on_string}\">",
+            "    <change_format>",
+            "        <when input=\"${3:out_format}\" value=\"${4:tabular}\" format=\"${5:tabular}\" />",
+            "    </change_format>",
+            "</data>"
+        ],
+        "description": "Change the output format based on an input value"
     },
     "single output picked up from the working directory": {
         "prefix": "gx-output-single-from-work-dir",
