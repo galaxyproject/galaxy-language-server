@@ -1,0 +1,7 @@
+{
+    "Galaxy threads": {
+        "prefix": "gx-threads",
+        "body": ["--threads \\\\\\${GALAXY_SLOTS:-${1:1}}"],
+        "description": "Use the threads allocated by Galaxy with a fallback thread count"
+    }
+}

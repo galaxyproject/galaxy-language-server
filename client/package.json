@@ -309,6 +309,14 @@
       {
         "language": "galaxytool",
         "path": "./src/snippets.json"
+      },
+      {
+        "language": "galaxytool",
+        "path": "./src/command-snippets.json"
+      },
+      {
+        "language": "cheetah",
+        "path": "./src/command-snippets.json"
       }
     ]
   },
